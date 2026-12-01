@@ -293,7 +293,8 @@
     }
 
     .add-video-btn,
-    .gallery-btn {
+    .gallery-btn,
+    .castle-app-btn {
       background: linear-gradient(135deg, #7c3aed, #5b21b6);
       border: 1.5px solid #a855f7;
       color: #fff;
@@ -306,6 +307,7 @@
       gap: 6px;
       cursor: pointer;
       white-space: nowrap;
+      text-decoration: none;
       box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
     }
 
@@ -314,9 +316,14 @@
       border-color: #c084fc;
     }
 
+    .castle-app-btn {
+      background: rgba(45, 16, 92, 0.92);
+      border-color: #d8b4fe;
+    }
+
     .divider-line {
       width: 1px;
-      height: 85px;
+      height: 112px;
       background: rgba(168, 85, 247, 0.35);
     }
 
@@ -724,7 +731,7 @@
       </button>
     </div>
 
-    <!-- Add Video & Online Members Grid -->
+    <!-- Add Video, Linked App & Online Members Grid -->
     <div class="members-section">
       <div class="video-actions-col">
         <button class="add-video-btn" type="button" onclick="openModal()">
@@ -733,6 +740,15 @@
         <button class="gallery-btn" type="button" onclick="openGalleryPicker()">
           <i class="fa-solid fa-photo-film"></i> Gallery
         </button>
+        <a
+          class="castle-app-btn"
+          href="https://appdownload.castledownload.cc/en-US/video/10310353292568718?from=android&udfrom=detail"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          title="Open Castle Link in New Tab"
+        >
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Castle App
+        </a>
       </div>
       <input
         type="file"
