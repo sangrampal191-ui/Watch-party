@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watch Party</title>
+  <title>Watch Party • ID, Friends & DM</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     * {
@@ -24,7 +24,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -36,6 +36,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 4px 2px;
+      gap: 8px;
     }
 
     .back-btn {
@@ -50,10 +51,12 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+      flex-shrink: 0;
     }
 
     .title-area {
       text-align: center;
+      flex: 1;
     }
 
     .title-row {
@@ -61,13 +64,13 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 700;
     }
 
     .title-row i {
       color: #a855f7;
-      font-size: 24px;
+      font-size: 22px;
     }
 
     .title-row span {
@@ -77,13 +80,14 @@
     }
 
     .room-id {
-      font-size: 12px;
+      font-size: 11px;
       color: #cbd5e1;
       margin-top: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .room-id i {
@@ -91,11 +95,21 @@
       color: #a855f7;
     }
 
+    .id-pill {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      padding: 1px 7px;
+      border-radius: 999px;
+      color: #f3e8ff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
     .online-status {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       color: #e2e8f0;
       white-space: nowrap;
@@ -107,6 +121,60 @@
       background-color: #22c55e;
       border-radius: 50%;
       box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(15, 10, 35, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      position: relative;
+      transition: 0.15s;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+    }
+
+    .badge-count {
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
     }
 
     /* Video Player Box */
@@ -293,8 +361,7 @@
     }
 
     .add-video-btn,
-    .gallery-btn,
-    .castle-app-btn {
+    .gallery-btn {
       background: linear-gradient(135deg, #7c3aed, #5b21b6);
       border: 1.5px solid #a855f7;
       color: #fff;
@@ -307,7 +374,6 @@
       gap: 6px;
       cursor: pointer;
       white-space: nowrap;
-      text-decoration: none;
       box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
     }
 
@@ -316,14 +382,9 @@
       border-color: #c084fc;
     }
 
-    .castle-app-btn {
-      background: rgba(45, 16, 92, 0.92);
-      border-color: #d8b4fe;
-    }
-
     .divider-line {
       width: 1px;
-      height: 112px;
+      height: 85px;
       background: rgba(168, 85, 247, 0.35);
     }
 
@@ -341,6 +402,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      cursor: pointer;
     }
 
     .avatar-ring {
@@ -381,10 +443,11 @@
       white-space: nowrap;
     }
 
-    /* Live Chat Box */
-    .chat-box {
+    /* Cards / Boxes */
+    .chat-box,
+    .panel-card {
       position: relative;
-      background: rgba(23, 14, 52, 0.75);
+      background: rgba(23, 14, 52, 0.78);
       border: 1.5px solid #7c3aed;
       border-radius: 16px;
       padding: 12px;
@@ -400,31 +463,61 @@
       align-items: center;
       border-bottom: 1px solid rgba(168, 85, 247, 0.25);
       padding-bottom: 8px;
+      gap: 8px;
     }
 
     .chat-title {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
     }
 
-    .clear-btn {
+    .clear-btn,
+    .small-btn {
       background: rgba(124, 58, 237, 0.25);
       border: 1px solid #8b5cf6;
       color: #e2e8f0;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 5px;
     }
 
+    .small-btn.primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+    }
+
+    .small-btn.success {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .small-btn.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
     .messages-list {
       max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .dm-messages-list {
+      min-height: 210px;
+      max-height: 290px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -438,17 +531,32 @@
       gap: 8px;
     }
 
+    .msg-row.mine {
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.mine .msg-content {
+      align-items: flex-end;
+    }
+
+    .msg-row.mine .msg-bubble {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    }
+
     .msg-row img {
       width: 30px;
       height: 30px;
       border-radius: 50%;
       border: 1px solid #a855f7;
+      object-fit: cover;
+      flex-shrink: 0;
     }
 
     .msg-content {
       display: flex;
       flex-direction: column;
       gap: 3px;
+      max-width: 78%;
     }
 
     .msg-meta {
@@ -495,13 +603,24 @@
       cursor: pointer;
     }
 
-    .input-wrapper input {
+    .input-wrapper input,
+    .styled-input {
       background: transparent;
       border: none;
       outline: none;
       color: #fff;
       width: 100%;
       font-size: 13px;
+    }
+
+    .styled-input-box {
+      background: rgba(15, 10, 35, 0.85);
+      border: 1px solid #6d28d9;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .emoji-bar {
@@ -538,6 +657,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
+      flex-shrink: 0;
     }
 
     /* Bottom Action Controls */
@@ -588,7 +708,139 @@
       color: #e2e8f0;
     }
 
-    /* Simple Modal for Video Link */
+    /* Friends & DM Lists */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 10, 35, 0.72);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .friend-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .friend-info img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid #a855f7;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .friend-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .friend-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .friend-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .friend-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dm-friend-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .dm-friend-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 10, 35, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dm-friend-chip.active {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-color: #d8b4fe;
+      color: #fff;
+    }
+
+    .dm-friend-chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .avatar-option {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .avatar-option.selected {
+      border-color: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+    }
+
+    .avatar-option img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .empty-hint {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    /* Modal */
     .modal {
       display: none;
       position: fixed;
@@ -670,8 +922,10 @@
           <span>Watch Party</span>
         </div>
         <div class="room-id">
-          Room ID: <strong id="roomIdText">dost123</strong>
-          <i class="fa-regular fa-copy" onclick="copyRoomId()" title="Copy Room ID"></i>
+          <span>Room: <strong id="roomIdText">dost123</strong> <i class="fa-regular fa-copy" onclick="copyRoomId()" title="Copy Room ID"></i></span>
+          <span class="id-pill" onclick="switchTab('profile')" title="Edit Profile / Copy User ID">
+            ID: <strong id="headerUserId">@loading</strong>
+          </span>
         </div>
       </div>
       <div class="online-status">
@@ -681,140 +935,260 @@
       </div>
     </div>
 
-    <!-- Video Player Section -->
-    <div class="video-wrapper" id="videoWrapper">
-      <div class="upload-status-pill" id="uploadStatusPill">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-        <span id="uploadStatusText">Uploading...</span>
-      </div>
-
-      <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()" title="Fullscreen"></i>
-
-      <video id="partyVideo" playsinline poster="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80">
-        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
-      </video>
-
-      <iframe
-        id="ytPlayer"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowfullscreen
-        title="YouTube Watch Party Player"
-      ></iframe>
-
-      <button class="center-play-btn" id="centerPlayBtn" onclick="togglePlay()">
-        <i class="fa-solid fa-play"></i>
+    <!-- Main Navigation Tabs -->
+    <div class="nav-tabs">
+      <button type="button" class="nav-tab active" data-tab="party" onclick="switchTab('party')">
+        <i class="fa-solid fa-tv"></i> Party
       </button>
-
-      <div class="video-controls-overlay">
-        <i class="fa-solid fa-play" id="smallPlayIcon" onclick="togglePlay()"></i>
-        <span class="time-text" id="timeDisplay">00:00 / 00:00</span>
-        <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" step="0.1" />
-        <i class="fa-solid fa-volume-high" id="volIcon" onclick="toggleVideoMute()"></i>
-        <i class="fa-solid fa-expand" onclick="toggleFullscreen()"></i>
-      </div>
-    </div>
-
-    <!-- Quick YouTube Presets Strip -->
-    <div class="yt-presets-bar" id="ytPresetsBar">
-      <span class="yt-badge-label"><i class="fa-brands fa-youtube"></i> Quick YT:</span>
-      <button type="button" class="preset-chip" data-yt-id="aqz-KE-bpKQ" onclick="selectYouTubePreset(this, 'aqz-KE-bpKQ', 'Big Buck Bunny 4K')">
-        Big Buck Bunny
+      <button type="button" class="nav-tab" data-tab="friends" onclick="switchTab('friends')">
+        <i class="fa-solid fa-user-plus"></i> Friends
+        <span class="badge-count" id="reqBadge" style="display:none;">0</span>
       </button>
-      <button type="button" class="preset-chip" data-yt-id="YE7VzlLtp-4" onclick="selectYouTubePreset(this, 'YE7VzlLtp-4', 'Elephant Dream')">
-        Elephant Dream
+      <button type="button" class="nav-tab" data-tab="dm" onclick="switchTab('dm')">
+        <i class="fa-solid fa-envelope"></i> DM
       </button>
-      <button type="button" class="preset-chip" data-yt-id="ScMzIvxBSi4" onclick="selectYouTubePreset(this, 'ScMzIvxBSi4', 'Test Trailer')">
-        Test Trailer
-      </button>
-      <button type="button" class="preset-chip active" id="mp4PresetChip" onclick="switchToMp4Stream()">
-        MP4 Default
+      <button type="button" class="nav-tab" data-tab="profile" onclick="switchTab('profile')">
+        <i class="fa-solid fa-id-badge"></i> ID
       </button>
     </div>
 
-    <!-- Add Video, Linked App & Online Members Grid -->
-    <div class="members-section">
-      <div class="video-actions-col">
-        <button class="add-video-btn" type="button" onclick="openModal()">
-          <i class="fa-solid fa-link"></i> Add Link
-        </button>
-        <button class="gallery-btn" type="button" onclick="openGalleryPicker()">
-          <i class="fa-solid fa-photo-film"></i> Gallery
-        </button>
-        <a
-          class="castle-app-btn"
-          href="https://appdownload.castledownload.cc/en-US/video/10310353292568718?from=android&udfrom=detail"
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          title="Open Castle Link in New Tab"
-        >
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> Castle App
-        </a>
-      </div>
-      <input
-        type="file"
-        id="galleryVideoInput"
-        accept="video/*"
-        style="display: none;"
-        onchange="handleGalleryVideoSelect(event)"
-      />
-      <div class="divider-line"></div>
-      <div class="avatars-grid" id="avatarsGrid"></div>
-    </div>
-
-    <!-- Live Chat Section -->
-    <div class="chat-box">
-      <div class="chat-header">
-        <div class="chat-title">
-          <i class="fa-solid fa-comment-dots" style="color:#a855f7;"></i> Live Chat
+    <!-- TAB 1: WATCH PARTY -->
+    <div class="tab-panel active" id="tab-party">
+      <!-- Video Player Section -->
+      <div class="video-wrapper" id="videoWrapper">
+        <div class="upload-status-pill" id="uploadStatusPill">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span id="uploadStatusText">Uploading...</span>
         </div>
-        <button class="clear-btn" onclick="clearChat()">
-          <i class="fa-regular fa-trash-can"></i> Clear
+
+        <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()" title="Fullscreen"></i>
+
+        <video id="partyVideo" playsinline poster="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+        </video>
+
+        <iframe
+          id="ytPlayer"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          title="YouTube Watch Party Player"
+        ></iframe>
+
+        <button class="center-play-btn" id="centerPlayBtn" onclick="togglePlay()">
+          <i class="fa-solid fa-play"></i>
         </button>
-      </div>
 
-      <div class="messages-list" id="messagesList"></div>
-
-      <div class="emoji-bar" id="emojiBar">
-        <button class="emoji-btn" type="button" onclick="insertEmoji('😀')">😀</button>
-        <button class="emoji-btn" type="button" onclick="insertEmoji('😂')">😂</button>
-        <button class="emoji-btn" type="button" onclick="insertEmoji('🔥')">🔥</button>
-        <button class="emoji-btn" type="button" onclick="insertEmoji('🎬')">🎬</button>
-        <button class="emoji-btn" type="button" onclick="insertEmoji('👍')">👍</button>
-        <button class="emoji-btn" type="button" onclick="insertEmoji('❤️')">❤️</button>
-      </div>
-
-      <div class="chat-input-area">
-        <div class="input-wrapper">
-          <i class="fa-regular fa-face-smile" onclick="toggleEmojiBar()" title="Emojis"></i>
-          <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="handleEnter(event)" />
+        <div class="video-controls-overlay">
+          <i class="fa-solid fa-play" id="smallPlayIcon" onclick="togglePlay()"></i>
+          <span class="time-text" id="timeDisplay">00:00 / 00:00</span>
+          <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" step="0.1" />
+          <i class="fa-solid fa-volume-high" id="volIcon" onclick="toggleVideoMute()"></i>
+          <i class="fa-solid fa-expand" onclick="toggleFullscreen()"></i>
         </div>
-        <button class="send-btn" onclick="sendMessage()">
-          <i class="fa-solid fa-paper-plane"></i>
+      </div>
+
+      <!-- Quick YouTube Presets Strip -->
+      <div class="yt-presets-bar" id="ytPresetsBar">
+        <span class="yt-badge-label"><i class="fa-brands fa-youtube"></i> Quick YT:</span>
+        <button type="button" class="preset-chip" data-yt-id="aqz-KE-bpKQ" onclick="selectYouTubePreset(this, 'aqz-KE-bpKQ', 'Big Buck Bunny 4K')">
+          Big Buck Bunny
         </button>
+        <button type="button" class="preset-chip" data-yt-id="YE7VzlLtp-4" onclick="selectYouTubePreset(this, 'YE7VzlLtp-4', 'Elephant Dream')">
+          Elephant Dream
+        </button>
+        <button type="button" class="preset-chip" data-yt-id="ScMzIvxBSi4" onclick="selectYouTubePreset(this, 'ScMzIvxBSi4', 'Test Trailer')">
+          Test Trailer
+        </button>
+        <button type="button" class="preset-chip active" id="mp4PresetChip" onclick="switchToMp4Stream()">
+          MP4 Default
+        </button>
+      </div>
+
+      <!-- Add Video & Online Members Grid -->
+      <div class="members-section">
+        <div class="video-actions-col">
+          <button class="add-video-btn" type="button" onclick="openModal()">
+            <i class="fa-solid fa-link"></i> Add Link
+          </button>
+          <button class="gallery-btn" type="button" onclick="openGalleryPicker()">
+            <i class="fa-solid fa-photo-film"></i> Gallery
+          </button>
+        </div>
+        <input
+          type="file"
+          id="galleryVideoInput"
+          accept="video/*"
+          style="display: none;"
+          onchange="handleGalleryVideoSelect(event)"
+        />
+        <div class="divider-line"></div>
+        <div class="avatars-grid" id="avatarsGrid"></div>
+      </div>
+
+      <!-- Room Live Chat Section -->
+      <div class="chat-box">
+        <div class="chat-header">
+          <div class="chat-title">
+            <i class="fa-solid fa-comment-dots" style="color:#a855f7;"></i> Room Chat
+          </div>
+          <button class="clear-btn" onclick="clearChat()">
+            <i class="fa-regular fa-trash-can"></i> Clear
+          </button>
+        </div>
+
+        <div class="messages-list" id="messagesList"></div>
+
+        <div class="emoji-bar" id="emojiBar">
+          <button class="emoji-btn" type="button" onclick="insertEmoji('😀')">😀</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('😂')">😂</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('🔥')">🔥</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('🎬')">🎬</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('👍')">👍</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('❤️')">❤️</button>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <i class="fa-regular fa-face-smile" onclick="toggleEmojiBar()" title="Emojis"></i>
+            <input type="text" id="chatInput" placeholder="Type a room message..." onkeydown="handleEnter(event)" />
+          </div>
+          <button class="send-btn" onclick="sendMessage()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <div class="bottom-controls">
+        <div class="control-item" onclick="toggleMic(this)">
+          <div class="circle-btn" id="micBtn"><i class="fa-solid fa-microphone"></i></div>
+          <span class="control-label">Mic</span>
+        </div>
+        <div class="control-item" onclick="toggleMuteAll(this)">
+          <div class="circle-btn muted" id="muteAllBtn"><i class="fa-solid fa-microphone-slash"></i></div>
+          <span class="control-label" id="muteAllLabel">Unmute All</span>
+        </div>
+        <div class="control-item" onclick="syncSeek()">
+          <div class="circle-btn"><i class="fa-solid fa-rotate"></i></div>
+          <span class="control-label">Sync</span>
+        </div>
+        <div class="control-item" onclick="togglePlay()">
+          <div class="circle-btn"><i class="fa-solid fa-play" id="bottomPauseIcon"></i></div>
+          <span class="control-label" id="bottomPauseLabel">Play</span>
+        </div>
+        <div class="control-item" onclick="leaveRoom()">
+          <div class="circle-btn leave"><i class="fa-solid fa-phone-slash"></i></div>
+          <span class="control-label">Leave</span>
+        </div>
       </div>
     </div>
 
-    <!-- Bottom Navigation Controls -->
-    <div class="bottom-controls">
-      <div class="control-item" onclick="toggleMic(this)">
-        <div class="circle-btn" id="micBtn"><i class="fa-solid fa-microphone"></i></div>
-        <span class="control-label">Mic</span>
+    <!-- TAB 2: FRIENDS & REQUESTS -->
+    <div class="tab-panel" id="tab-friends">
+      <div class="panel-card">
+        <div class="chat-header">
+          <div class="chat-title"><i class="fa-solid fa-user-plus" style="color:#a855f7;"></i> Add Friend by ID</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <div class="styled-input-box" style="flex:1;">
+            <i class="fa-solid fa-at" style="color:#a855f7;"></i>
+            <input type="text" id="friendIdInput" class="styled-input" placeholder="Dost ka ID daalein (e.g. wp_k9x2m)" onkeydown="if(event.key==='Enter') sendFriendRequest()" />
+          </div>
+          <button type="button" class="small-btn primary" onclick="sendFriendRequest()">
+            <i class="fa-solid fa-paper-plane"></i> Add
+          </button>
+        </div>
+        <small id="friendFeedback" style="color:#cbd5e1; font-size:11px;">Apna ID Friends/ID tab se copy karke dost ko bhejein.</small>
       </div>
-      <div class="control-item" onclick="toggleMuteAll(this)">
-        <div class="circle-btn muted" id="muteAllBtn"><i class="fa-solid fa-microphone-slash"></i></div>
-        <span class="control-label" id="muteAllLabel">Unmute All</span>
+
+      <div class="panel-card">
+        <div class="chat-header">
+          <div class="chat-title"><i class="fa-solid fa-bell" style="color:#f59e0b;"></i> Friend Requests</div>
+        </div>
+        <div class="list-stack" id="incomingRequestsList">
+          <div class="empty-hint">Koi pending request nahi hai.</div>
+        </div>
       </div>
-      <div class="control-item" onclick="syncSeek()">
-        <div class="circle-btn"><i class="fa-solid fa-rotate"></i></div>
-        <span class="control-label">Sync</span>
+
+      <div class="panel-card">
+        <div class="chat-header">
+          <div class="chat-title"><i class="fa-solid fa-users" style="color:#22c55e;"></i> My Friends (<span id="friendsCount">0</span>)</div>
+        </div>
+        <div class="list-stack" id="friendsList">
+          <div class="empty-hint">Abhi koi friend add nahi hai. Upar dost ka ID daal kar add karein!</div>
+        </div>
       </div>
-      <div class="control-item" onclick="togglePlay()">
-        <div class="circle-btn"><i class="fa-solid fa-play" id="bottomPauseIcon"></i></div>
-        <span class="control-label" id="bottomPauseLabel">Play</span>
+    </div>
+
+    <!-- TAB 3: DIRECT MESSAGES (DM) -->
+    <div class="tab-panel" id="tab-dm">
+      <div class="panel-card">
+        <div class="chat-header">
+          <div class="chat-title">
+            <i class="fa-solid fa-envelope" style="color:#a855f7;"></i>
+            <span id="dmActiveTitle">Direct Message</span>
+          </div>
+          <button type="button" class="small-btn" onclick="switchTab('friends')">
+            <i class="fa-solid fa-user-plus"></i> Friends
+          </button>
+        </div>
+
+        <div class="dm-friend-strip" id="dmFriendsStrip">
+          <div class="empty-hint" style="padding:4px;">DM ke liye pehle friend add karein.</div>
+        </div>
+
+        <div class="dm-messages-list" id="dmMessagesList">
+          <div class="empty-hint">Kisi friend ko select karein aur baat shuru karein.</div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <input type="text" id="dmInput" placeholder="Friend ko DM bhejein..." onkeydown="if(event.key==='Enter') sendDirectMessage()" />
+          </div>
+          <button type="button" class="send-btn" onclick="sendDirectMessage()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
       </div>
-      <div class="control-item" onclick="leaveRoom()">
-        <div class="circle-btn leave"><i class="fa-solid fa-phone-slash"></i></div>
-        <span class="control-label">Leave</span>
+    </div>
+
+    <!-- TAB 4: ID / PROFILE -->
+    <div class="tab-panel" id="tab-profile">
+      <div class="panel-card">
+        <div class="chat-header">
+          <div class="chat-title"><i class="fa-solid fa-id-badge" style="color:#a855f7;"></i> Apni ID & Profile</div>
+          <button type="button" class="small-btn" onclick="copyMyUserId()">
+            <i class="fa-regular fa-copy"></i> Copy ID
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img id="profilePreviewImg" src="https://i.pravatar.cc/100?img=11" alt="Avatar" style="width:52px; height:52px; border-radius:50%; border:2px solid #22c55e; object-fit:cover;" />
+          <div>
+            <div style="font-size:12px; color:#cbd5e1;">Your Unique ID</div>
+            <div style="font-size:15px; font-weight:700; color:#d8b4fe;" id="profileUserIdDisplay">wp_guest</div>
+          </div>
+        </div>
+
+        <label style="font-size:12px; color:#e2e8f0; font-weight:600;">Display Name</label>
+        <div class="styled-input-box">
+          <i class="fa-regular fa-user" style="color:#a855f7;"></i>
+          <input type="text" id="profileNameInput" class="styled-input" maxlength="24" placeholder="Apna naam likhein..." />
+        </div>
+
+        <label style="font-size:12px; color:#e2e8f0; font-weight:600;">Custom ID (Optional, e.g. rahul_07)</label>
+        <div class="styled-input-box">
+          <i class="fa-solid fa-key" style="color:#a855f7;"></i>
+          <input type="text" id="profileCustomIdInput" class="styled-input" maxlength="20" placeholder="Letters, numbers, _ only" />
+        </div>
+
+        <label style="font-size:12px; color:#e2e8f0; font-weight:600;">Avatar Chunein</label>
+        <div class="avatar-picker" id="avatarPicker"></div>
+
+        <button type="button" class="small-btn primary" style="justify-content:center; padding:10px; font-size:13px;" onclick="saveProfileSettings()">
+          <i class="fa-solid fa-check"></i> Save ID & Profile
+        </button>
+        <small id="profileStatusMsg" style="color:#86efac; font-size:11px;"></small>
       </div>
     </div>
   </div>
@@ -843,6 +1217,8 @@
       getDatabase,
       ref,
       set,
+      get,
+      update,
       onValue,
       push,
       onChildAdded,
@@ -891,39 +1267,142 @@
     const db = getDatabase(app);
     const storage = getStorage(app);
 
+    function sanitizeId(raw) {
+      return (raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9_-]/g, "")
+        .slice(0, 20);
+    }
+
+    function generateId() {
+      return `wp_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const roomId = (urlParams.get("room") || document.getElementById("roomIdText").textContent || "dost123").trim();
     document.getElementById("roomIdText").textContent = roomId;
 
-    const sessionId =
-      sessionStorage.getItem("wp_session_id") ||
-      (`user_${Math.random().toString(36).slice(2, 9)}`);
-    sessionStorage.setItem("wp_session_id", sessionId);
+    let myUserId =
+      sanitizeId(urlParams.get("id")) ||
+      sanitizeId(localStorage.getItem("wp_user_id")) ||
+      generateId();
+    localStorage.setItem("wp_user_id", myUserId);
 
-    const myName =
+    let myName =
       (urlParams.get("name") || "").trim() ||
-      sessionStorage.getItem("wp_user_name") ||
-      `Guest_${sessionId.slice(-4)}`;
-    sessionStorage.setItem("wp_user_name", myName);
+      localStorage.getItem("wp_user_name") ||
+      `Dost_${myUserId.slice(-4)}`;
+    localStorage.setItem("wp_user_name", myName);
 
-    const myAvatar =
-      sessionStorage.getItem("wp_user_avatar") ||
+    let myAvatar =
+      localStorage.getItem("wp_user_avatar") ||
       AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
-    sessionStorage.setItem("wp_user_avatar", myAvatar);
+    localStorage.setItem("wp_user_avatar", myAvatar);
 
-    const stateRef = ref(db, `watchRooms/${roomId}/state`);
-    const chatRef = ref(db, `watchRooms/${roomId}/chat`);
-    const presenceRef = ref(db, `watchRooms/${roomId}/presence`);
-    const myPresenceRef = ref(db, `watchRooms/${roomId}/presence/${sessionId}`);
+    let selectedAvatarDraft = myAvatar;
 
     const avatarsGrid = document.getElementById("avatarsGrid");
     const onlineCountEl = document.getElementById("onlineCount");
     const uploadStatusPill = document.getElementById("uploadStatusPill");
     const uploadStatusText = document.getElementById("uploadStatusText");
 
+    let myPresenceRef = null;
+    let unsubPresence = null;
+    let unsubFriends = null;
+    let unsubIncomingReq = null;
+    let activeDmListener = null;
+    let activeDmThreadId = null;
+    let activeDmFriend = null;
+    let friendsCache = {};
+
     function setUploadStatus(text, show = true) {
       uploadStatusText.textContent = text;
       uploadStatusPill.classList.toggle("show", show);
+    }
+
+    // Tab Navigation
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+      });
+      if (tabName === "profile") {
+        refreshProfileUI();
+      }
+    }
+
+    // Profile & ID Management
+    function updateIdBadges() {
+      document.getElementById("headerUserId").textContent = `@${myUserId}`;
+      document.getElementById("profileUserIdDisplay").textContent = `@${myUserId}`;
+      document.getElementById("profilePreviewImg").src = myAvatar;
+    }
+
+    function renderAvatarPicker() {
+      const picker = document.getElementById("avatarPicker");
+      picker.innerHTML = "";
+      AVATAR_POOL.forEach(url => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `avatar-option ${selectedAvatarDraft === url ? "selected" : ""}`;
+        btn.onclick = () => {
+          selectedAvatarDraft = url;
+          document.getElementById("profilePreviewImg").src = url;
+          renderAvatarPicker();
+        };
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Avatar";
+        btn.appendChild(img);
+        picker.appendChild(btn);
+      });
+    }
+
+    function refreshProfileUI() {
+      selectedAvatarDraft = myAvatar;
+      document.getElementById("profileNameInput").value = myName;
+      document.getElementById("profileCustomIdInput").value = myUserId;
+      updateIdBadges();
+      renderAvatarPicker();
+    }
+
+    async function registerUserDirectory(uid, name, avatar) {
+      await update(ref(db, `users/${uid}`), {
+        userId: uid,
+        name,
+        avatar,
+        online: true,
+        lastSeen: serverTimestamp()
+      });
+    }
+
+    async function setupPresenceForUser(uid, name, avatar) {
+      if (myPresenceRef) {
+        try { await remove(myPresenceRef); } catch {}
+      }
+      if (unsubPresence) {
+        unsubPresence();
+      }
+
+      myPresenceRef = ref(db, `watchRooms/${roomId}/presence/${uid}`);
+      const presenceListRef = ref(db, `watchRooms/${roomId}/presence`);
+
+      await onDisconnect(myPresenceRef).remove().catch(() => {});
+      await set(myPresenceRef, {
+        userId: uid,
+        name,
+        avatar,
+        joinedAt: Date.now(),
+        updatedAt: serverTimestamp()
+      });
+
+      unsubPresence = onValue(presenceListRef, snapshot => {
+        renderPresenceList(snapshot.val());
+      });
     }
 
     function renderPresenceList(presenceData) {
@@ -934,23 +1413,32 @@
       onlineCountEl.textContent = `${count} Online`;
 
       avatarsGrid.innerHTML = "";
-      if (count === 0) {
-        return;
-      }
+      if (count === 0) return;
 
-      entries.forEach(([id, member]) => {
-        const displayName = id === sessionId ? `${member.name || "You"} (You)` : (member.name || "Friend");
-        const shortName = id === sessionId ? (member.name || "You") : (member.name || "Friend");
+      entries.forEach(([uid, member]) => {
+        const isMe = uid === myUserId;
+        const shortName = member.name || "Friend";
         const card = document.createElement("div");
         card.className = "user-card";
-        card.title = displayName;
+        card.title = `${shortName} (@${uid})${isMe ? " - You" : " - Click to DM"}`;
+        card.onclick = () => {
+          if (!isMe) {
+            openDmWithFriend({
+              userId: uid,
+              name: shortName,
+              avatar: member.avatar || DEFAULT_AVATAR
+            });
+          } else {
+            switchTab("profile");
+          }
+        };
 
         const ring = document.createElement("div");
         ring.className = "avatar-ring";
 
         const img = document.createElement("img");
         img.src = member.avatar || DEFAULT_AVATAR;
-        img.alt = displayName;
+        img.alt = shortName;
 
         const badge = document.createElement("span");
         badge.className = "status-badge";
@@ -965,17 +1453,368 @@
       });
     }
 
-    onDisconnect(myPresenceRef).remove().catch(() => {});
-    set(myPresenceRef, {
-      name: myName,
-      avatar: myAvatar,
-      joinedAt: Date.now(),
-      updatedAt: serverTimestamp()
-    }).catch(err => console.error("Presence set error:", err));
+    async function saveProfileSettings() {
+      const statusEl = document.getElementById("profileStatusMsg");
+      const newName = document.getElementById("profileNameInput").value.trim() || `Dost_${myUserId.slice(-4)}`;
+      const requestedId = sanitizeId(document.getElementById("profileCustomIdInput").value);
 
-    onValue(presenceRef, snapshot => {
-      renderPresenceList(snapshot.val());
-    });
+      if (!requestedId || requestedId.length < 3) {
+        statusEl.style.color = "#fca5a5";
+        statusEl.textContent = "ID kam se kam 3 letters/numbers ka hona chahiye.";
+        return;
+      }
+
+      statusEl.style.color = "#cbd5e1";
+      statusEl.textContent = "Saving...";
+
+      if (requestedId !== myUserId) {
+        const existingSnap = await get(ref(db, `users/${requestedId}`));
+        if (existingSnap.exists() && existingSnap.val()?.userId !== myUserId) {
+          statusEl.style.color = "#fca5a5";
+          statusEl.textContent = `ID "@${requestedId}" pehle se kisi aur ka hai. Dusra ID try karein.`;
+          return;
+        }
+        if (myPresenceRef) {
+          try { await remove(myPresenceRef); } catch {}
+        }
+        myUserId = requestedId;
+        localStorage.setItem("wp_user_id", myUserId);
+      }
+
+      myName = newName;
+      myAvatar = selectedAvatarDraft || DEFAULT_AVATAR;
+      localStorage.setItem("wp_user_name", myName);
+      localStorage.setItem("wp_user_avatar", myAvatar);
+
+      await registerUserDirectory(myUserId, myName, myAvatar);
+      await setupPresenceForUser(myUserId, myName, myAvatar);
+      attachSocialListeners(myUserId);
+      updateIdBadges();
+
+      statusEl.style.color = "#86efac";
+      statusEl.textContent = `Saved! Aapki ID ab @${myUserId} hai.`;
+    }
+
+    function copyMyUserId() {
+      navigator.clipboard?.writeText(myUserId).catch(() => {});
+      const statusEl = document.getElementById("profileStatusMsg");
+      if (statusEl) {
+        statusEl.style.color = "#86efac";
+        statusEl.textContent = `ID "@${myUserId}" copy ho gaya!`;
+      }
+    }
+
+    // Friends & Friend Requests
+    function getDmThreadId(uidA, uidB) {
+      return [uidA, uidB].sort().join("__");
+    }
+
+    async function sendFriendRequest(targetRawId = null) {
+      const inputEl = document.getElementById("friendIdInput");
+      const feedbackEl = document.getElementById("friendFeedback");
+      const targetId = sanitizeId(targetRawId || inputEl.value);
+
+      if (!targetId) {
+        feedbackEl.style.color = "#fca5a5";
+        feedbackEl.textContent = "Kripya valid Friend ID daalein.";
+        return;
+      }
+
+      if (targetId === myUserId) {
+        feedbackEl.style.color = "#fca5a5";
+        feedbackEl.textContent = "Aap khud ko friend add nahi kar sakte.";
+        return;
+      }
+
+      const targetSnap = await get(ref(db, `users/${targetId}`));
+      if (!targetSnap.exists()) {
+        feedbackEl.style.color = "#fca5a5";
+        feedbackEl.textContent = `@${targetId} nahi mila. Unhein apna app khol kar ID check karne ko kahein.`;
+        return;
+      }
+
+      const targetData = targetSnap.val();
+      await set(ref(db, `friendRequests/${targetId}/${myUserId}`), {
+        fromId: myUserId,
+        fromName: myName,
+        fromAvatar: myAvatar,
+        sentAt: Date.now()
+      });
+
+      // Mutual add bhi direct option ke saath available rakhte hain
+      await set(ref(db, `friends/${myUserId}/${targetId}`), {
+        userId: targetId,
+        name: targetData.name || targetId,
+        avatar: targetData.avatar || DEFAULT_AVATAR,
+        addedAt: Date.now()
+      });
+
+      if (!targetRawId) inputEl.value = "";
+      feedbackEl.style.color = "#86efac";
+      feedbackEl.textContent = `@${targetId} (${targetData.name || targetId}) friend list mein add ho gaye aur request bhej di gayi!`;
+    }
+
+    async function acceptFriendRequest(fromId) {
+      const reqSnap = await get(ref(db, `friendRequests/${myUserId}/${fromId}`));
+      const userSnap = await get(ref(db, `users/${fromId}`));
+      const reqData = reqSnap.val() || {};
+      const userData = userSnap.val() || {};
+
+      const friendName = userData.name || reqData.fromName || fromId;
+      const friendAvatar = userData.avatar || reqData.fromAvatar || DEFAULT_AVATAR;
+
+      await set(ref(db, `friends/${myUserId}/${fromId}`), {
+        userId: fromId,
+        name: friendName,
+        avatar: friendAvatar,
+        addedAt: Date.now()
+      });
+
+      await set(ref(db, `friends/${fromId}/${myUserId}`), {
+        userId: myUserId,
+        name: myName,
+        avatar: myAvatar,
+        addedAt: Date.now()
+      });
+
+      await remove(ref(db, `friendRequests/${myUserId}/${fromId}`));
+    }
+
+    async function declineFriendRequest(fromId) {
+      await remove(ref(db, `friendRequests/${myUserId}/${fromId}`));
+    }
+
+    function renderIncomingRequests(requestsObj) {
+      const container = document.getElementById("incomingRequestsList");
+      const badge = document.getElementById("reqBadge");
+      const entries = requestsObj ? Object.entries(requestsObj) : [];
+
+      if (entries.length > 0) {
+        badge.style.display = "inline-block";
+        badge.textContent = String(entries.length);
+      } else {
+        badge.style.display = "none";
+      }
+
+      container.innerHTML = "";
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="empty-hint">Koi pending request nahi hai.</div>`;
+        return;
+      }
+
+      entries.forEach(([fromId, req]) => {
+        const row = document.createElement("div");
+        row.className = "friend-row";
+
+        const info = document.createElement("div");
+        info.className = "friend-info";
+
+        const img = document.createElement("img");
+        img.src = req.fromAvatar || DEFAULT_AVATAR;
+        img.alt = req.fromName || fromId;
+
+        const textBox = document.createElement("div");
+        textBox.className = "friend-text";
+        textBox.innerHTML = `<span class="friend-name">${escapeHtml(req.fromName || fromId)}</span><span class="friend-sub">@${escapeHtml(fromId)}</span>`;
+
+        info.append(img, textBox);
+
+        const actions = document.createElement("div");
+        actions.className = "friend-actions";
+
+        const acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.className = "small-btn success";
+        acceptBtn.innerHTML = `<i class="fa-solid fa-check"></i> Accept`;
+        acceptBtn.onclick = () => acceptFriendRequest(fromId);
+
+        const declineBtn = document.createElement("button");
+        declineBtn.type = "button";
+        declineBtn.className = "small-btn danger";
+        declineBtn.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+        declineBtn.onclick = () => declineFriendRequest(fromId);
+
+        actions.append(acceptBtn, declineBtn);
+        row.append(info, actions);
+        container.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFriendsAndDmStrip(friendsObj) {
+      friendsCache = friendsObj || {};
+      const entries = Object.entries(friendsCache);
+      document.getElementById("friendsCount").textContent = String(entries.length);
+
+      const listEl = document.getElementById("friendsList");
+      const stripEl = document.getElementById("dmFriendsStrip");
+
+      listEl.innerHTML = "";
+      stripEl.innerHTML = "";
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="empty-hint">Abhi koi friend add nahi hai. Upar dost ka ID daal kar add karein!</div>`;
+        stripEl.innerHTML = `<div class="empty-hint" style="padding:4px;">DM ke liye pehle friend add karein.</div>`;
+        return;
+      }
+
+      entries.forEach(([uid, friend]) => {
+        const friendObj = {
+          userId: uid,
+          name: friend.name || uid,
+          avatar: friend.avatar || DEFAULT_AVATAR
+        };
+
+        // Friends Tab Row
+        const row = document.createElement("div");
+        row.className = "friend-row";
+
+        const info = document.createElement("div");
+        info.className = "friend-info";
+
+        const img = document.createElement("img");
+        img.src = friendObj.avatar;
+        img.alt = friendObj.name;
+
+        const textBox = document.createElement("div");
+        textBox.className = "friend-text";
+        textBox.innerHTML = `<span class="friend-name">${escapeHtml(friendObj.name)}</span><span class="friend-sub">@${escapeHtml(uid)}</span>`;
+
+        info.append(img, textBox);
+
+        const dmBtn = document.createElement("button");
+        dmBtn.type = "button";
+        dmBtn.className = "small-btn primary";
+        dmBtn.innerHTML = `<i class="fa-solid fa-message"></i> DM`;
+        dmBtn.onclick = () => openDmWithFriend(friendObj);
+
+        row.append(info, dmBtn);
+        listEl.appendChild(row);
+
+        // DM Strip Chip
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `dm-friend-chip ${activeDmFriend?.userId === uid ? "active" : ""}`;
+        chip.innerHTML = `<img src="${escapeHtml(friendObj.avatar)}" alt="" /><span>${escapeHtml(friendObj.name)}</span>`;
+        chip.onclick = () => openDmWithFriend(friendObj);
+        stripEl.appendChild(chip);
+      });
+
+      if (!activeDmFriend && entries.length > 0) {
+        const [firstUid, firstFriend] = entries[0];
+        openDmWithFriend({
+          userId: firstUid,
+          name: firstFriend.name || firstUid,
+          avatar: firstFriend.avatar || DEFAULT_AVATAR
+        }, false);
+      }
+    }
+
+    // Direct Messages (1-on-1 DM)
+    function openDmWithFriend(friendObj, goToDmTab = true) {
+      activeDmFriend = friendObj;
+      activeDmThreadId = getDmThreadId(myUserId, friendObj.userId);
+      document.getElementById("dmActiveTitle").textContent = `DM • ${friendObj.name} (@${friendObj.userId})`;
+
+      document.querySelectorAll(".dm-friend-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.textContent.trim() === friendObj.name);
+      });
+
+      const dmList = document.getElementById("dmMessagesList");
+      dmList.innerHTML = "";
+
+      if (activeDmListener) {
+        activeDmListener();
+        activeDmListener = null;
+      }
+
+      const threadRef = ref(db, `directMessages/${activeDmThreadId}`);
+      activeDmListener = onChildAdded(threadRef, snapshot => {
+        const msg = snapshot.val();
+        if (!msg || !msg.text) return;
+
+        const isMine = msg.senderId === myUserId;
+        const row = document.createElement("div");
+        row.className = `msg-row ${isMine ? "mine" : ""}`;
+
+        const img = document.createElement("img");
+        img.src = msg.senderAvatar || DEFAULT_AVATAR;
+        img.alt = msg.senderName || "Friend";
+
+        const content = document.createElement("div");
+        content.className = "msg-content";
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = `${isMine ? "You" : (msg.senderName || "Friend")} • `;
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = msg.time || "";
+        meta.appendChild(timeSpan);
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = msg.text;
+
+        content.append(meta, bubble);
+        row.append(img, content);
+        dmList.appendChild(row);
+        dmList.scrollTop = dmList.scrollHeight;
+      });
+
+      if (goToDmTab) {
+        switchTab("dm");
+      }
+    }
+
+    async function sendDirectMessage() {
+      const input = document.getElementById("dmInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!activeDmFriend) {
+        alert("Pehle kisi friend ko select karein ya Friends tab se add karein.");
+        return;
+      }
+
+      const threadId = getDmThreadId(myUserId, activeDmFriend.userId);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      await push(ref(db, `directMessages/${threadId}`), {
+        senderId: myUserId,
+        senderName: myName,
+        senderAvatar: myAvatar,
+        receiverId: activeDmFriend.userId,
+        text,
+        time: now,
+        createdAt: Date.now()
+      });
+
+      input.value = "";
+    }
+
+    function attachSocialListeners(uid) {
+      if (unsubFriends) unsubFriends();
+      if (unsubIncomingReq) unsubIncomingReq();
+
+      unsubFriends = onValue(ref(db, `friends/${uid}`), snap => {
+        renderFriendsAndDmStrip(snap.val());
+      });
+
+      unsubIncomingReq = onValue(ref(db, `friendRequests/${uid}`), snap => {
+        renderIncomingRequests(snap.val());
+      });
+    }
+
+    // Watch Party Realtime Refs
+    const stateRef = ref(db, `watchRooms/${roomId}/state`);
+    const chatRef = ref(db, `watchRooms/${roomId}/chat`);
 
     const video = document.getElementById("partyVideo");
     const ytPlayer = document.getElementById("ytPlayer");
@@ -988,7 +1827,7 @@
     const timeDisplay = document.getElementById("timeDisplay");
     const galleryVideoInput = document.getElementById("galleryVideoInput");
 
-    let activeSource = "mp4"; // "mp4" | "youtube"
+    let activeSource = "mp4";
     let currentMediaUrl = DEFAULT_MP4_URL;
     let currentYouTubeId = "";
     let currentObjectUrl = null;
@@ -1061,8 +1900,6 @@
     function publishState(action, time = video.currentTime || 0, overrideSource = null, overrideUrl = null, overrideYtId = null) {
       const sourceToPublish = overrideSource || activeSource;
       const urlToPublish = overrideUrl !== null ? overrideUrl : currentMediaUrl;
-
-      // Local blob URL kisi aur device par nahi chal sakta
       if (!urlToPublish || urlToPublish.startsWith("blob:")) return;
 
       const payload = {
@@ -1268,7 +2105,7 @@
       }
     }
 
-    // Chat Functions
+    // Room Chat Functions
     function appendMessage(author, timeStr, text, avatarUrl = DEFAULT_AVATAR) {
       const msgList = document.getElementById("messagesList");
       const row = document.createElement("div");
@@ -1306,6 +2143,7 @@
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       push(chatRef, {
         author: myName,
+        senderId: myUserId,
         time: now,
         text,
         avatar: myAvatar,
@@ -1358,7 +2196,6 @@
       publishState("play", 0, "mp4", targetUrl, "");
     }
 
-    // Gallery Video Picker -> Upload to Firebase Storage & Share URL
     function openGalleryPicker() {
       galleryVideoInput.click();
     }
@@ -1383,7 +2220,6 @@
 
       closeModal();
 
-      // Pehle apne phone par turant preview chalayein
       revokeGalleryUrl();
       const localPreviewUrl = URL.createObjectURL(file);
       currentObjectUrl = localPreviewUrl;
@@ -1423,7 +2259,6 @@
             const currentTime = video.currentTime || 0;
             const shouldPlay = !video.paused;
 
-            // Dono phones ke liye common public URL set karein
             currentMediaUrl = downloadUrl;
             activeSource = "mp4";
             publishState(shouldPlay ? "play" : "pause", currentTime, "mp4", downloadUrl, "");
@@ -1439,7 +2274,6 @@
       );
     }
 
-    // Modal & Video Loader (YouTube + MP4)
     function openModal() { document.getElementById("videoModal").style.display = "flex"; }
     function closeModal() { document.getElementById("videoModal").style.display = "none"; }
 
@@ -1500,14 +2334,22 @@
     async function leaveRoom() {
       if (confirm("Are you sure you want to leave the Watch Party?")) {
         try {
-          await remove(myPresenceRef);
+          if (myPresenceRef) await remove(myPresenceRef);
         } catch {}
         revokeGalleryUrl();
         window.location.reload();
       }
     }
 
-    // Listen to Firebase Realtime Database for video state and chat
+    // Boot App
+    (async function initApp() {
+      updateIdBadges();
+      renderAvatarPicker();
+      await registerUserDirectory(myUserId, myName, myAvatar);
+      await setupPresenceForUser(myUserId, myName, myAvatar);
+      attachSocialListeners(myUserId);
+    })();
+
     onValue(stateRef, snapshot => {
       const remoteState = snapshot.val();
       if (remoteState) {
@@ -1527,8 +2369,13 @@
       }
     });
 
-    // Expose inline event handlers to window for module script compatibility
     Object.assign(window, {
+      switchTab,
+      copyMyUserId,
+      saveProfileSettings,
+      sendFriendRequest,
+      openDmWithFriend,
+      sendDirectMessage,
       copyRoomId,
       togglePlay,
       toggleVideoMute,
