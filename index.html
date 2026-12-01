@@ -1,1345 +1,761 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0">
-
-  <title>Watch Party 🎬</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch Party</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     * {
+      margin: 0;
+      padding: 0;
       box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
+      background: radial-gradient(circle at top center, #250e52 0%, #0d0722 50%, #070414 100%);
+      color: #ffffff;
       min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: #090b14;
-      color: #ffffff;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 1200px;
-      margin: auto;
-      padding: 16px;
-    }
-
-    button,
-    input {
-      font-family: inherit;
-    }
-    .topbar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      background: #151827;
-      border: 1px solid #292d42;
-      border-radius: 16px;
+      justify-content: center;
+      padding: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: bold;
-      color: #ffffff;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      background: #8b5cf6;
-      font-size: 21px;
-    }
-
-    .room-badge {
-      padding: 8px 12px;
-      border-radius: 20px;
-      background: #20243a;
-      color: #c4b5fd;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-    .video-panel {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .video-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 16px;
-      background: #191d2e;
-    }
-
-    .video-title {
-      font-size: 15px;
-      font-weight: bold;
-    }
-
-    .live-status {
-      color: #86efac;
-      font-size: 13px;
-    }
-
-    .player-wrap {
-      position: relative;
+    .app-container {
       width: 100%;
-      background: #000000;
-      aspect-ratio: 16 / 9;
-    }
-
-    video,
-    #youtubePlayer {
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: #000000;
-    }
-
-    video {
-      object-fit: contain;
-    }
-
-    #youtubePlayer {
-      display: none;
-    }
-
-    .player-bottom {
-      padding: 14px 16px;
-      background: #151827;
-    }
-
-    .video-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .control-btn {
-      width: auto;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 10px;
-      background: #292e45;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .control-btn.primary {
-      background: #8b5cf6;
-    }
-
-    .control-btn:active {
-      opacity: 0.8;
-    }
-
-    .main-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 330px;
-      gap: 16px;
-    }
-
-    .panel {
-      background: #151827;
-      border: 1px solid #292d42;
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .section-title {
-      margin: 0 0 12px;
-      font-size: 16px;
-    }
-
-    .input-group {
-      margin-bottom: 10px;
-    }
-
-    .input-label {
-      display: block;
-      margin-bottom: 6px;
-      color: #b9bdd1;
-      font-size: 13px;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #363b55;
-      border-radius: 10px;
-      background: #20243a;
-      color: #ffffff;
-      outline: none;
-      font-size: 15px;
-    }
-
-    input:focus {
-      border-color: #8b5cf6;
-    }
-
-    .connect-btn {
-      width: 100%;
-      padding: 13px;
-      margin-top: 4px;
-      border: none;
-      border-radius: 10px;
-      background: #8b5cf6;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #status {
-      margin: 12px 0 0;
-      color: #fbbf24;
-      font-size: 13px;
-      overflow-wrap: anywhere;
-    }
-    .members-box {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid #292d42;
-    }
-
-    .member-list {
+      max-width: 450px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 14px;
     }
 
-    .member {
+    /* Header Section */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1.5px solid #8b5cf6;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+    }
+
+    .title-area {
+      text-align: center;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .title-row i {
+      color: #a855f7;
+      font-size: 24px;
+    }
+
+    .title-row span {
+      background: linear-gradient(90deg, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .room-id {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .room-id i {
+      cursor: pointer;
+      color: #a855f7;
+    }
+
+    .online-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Video Player Box */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #8b5cf6;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.55);
+      background: #000;
+    }
+
+    .video-wrapper video,
+    .video-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+    }
+
+    .top-expand {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      z-index: 2;
+    }
+
+    .center-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(15, 10, 35, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .video-controls-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 12px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px;
-      background: #20243a;
-      border-radius: 10px;
+      z-index: 2;
     }
 
-    .avatar {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: #8b5cf6;
-      font-weight: bold;
+    .video-controls-overlay i {
+      cursor: pointer;
+      font-size: 15px;
     }
 
-    .member-name {
+    .time-text {
+      font-size: 11px;
+      white-space: nowrap;
+      color: #f1f5f9;
+    }
+
+    .seek-bar {
       flex: 1;
-      font-size: 14px;
+      height: 4px;
+      accent-color: #ffffff;
+      cursor: pointer;
     }
 
-    .online-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-    }
-
-    .small-note {
-      color: #9ca3af;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .chat-panel {
-      margin-top: 16px;
-    }
-
-    #messages {
-      height: 240px;
-      overflow-y: auto;
-      padding: 10px;
-      border-radius: 12px;
-      background: #0d0f19;
-      border: 1px solid #292d42;
-    }
-
-    .message {
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      background: #242940;
-      border-radius: 10px;
-      overflow-wrap: anywhere;
-      font-size: 14px;
-    }
-
-    .system {
-      background: transparent;
-      color: #a78bfa;
-      font-size: 12px;
-    }
-
-    .chat-row {
+    /* Add Video + Friends Avatars Row */
+    .members-section {
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: flex-start;
+      gap: 10px;
     }
 
-    .chat-row input {
-      min-width: 0;
+    .add-video-btn {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border: 1.5px solid #a855f7;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+      margin-top: 6px;
+    }
+
+    .divider-line {
+      width: 1px;
+      height: 85px;
+      background: rgba(168, 85, 247, 0.35);
+    }
+
+    .avatars-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px 6px;
       flex: 1;
+    }
+
+    .user-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      background: #22c55e;
+      border: 1.5px solid #12092c;
+      border-radius: 50%;
+    }
+
+    .user-name {
+      font-size: 10px;
+      color: #e2e8f0;
+      margin-top: 3px;
+      max-width: 46px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Live Chat Box */
+    .chat-box {
+      background: rgba(23, 14, 52, 0.75);
+      border: 1.5px solid #7c3aed;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+      padding-bottom: 8px;
+    }
+
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .clear-btn {
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px solid #8b5cf6;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .messages-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .msg-row img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid #a855f7;
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: #c084fc;
+      font-weight: 600;
+    }
+
+    .msg-meta span {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .msg-bubble {
+      background: rgba(59, 43, 112, 0.7);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #f8fafc;
+      width: fit-content;
+    }
+
+    .chat-input-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: rgba(15, 10, 35, 0.85);
+      border: 1px solid #6d28d9;
+      border-radius: 12px;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .input-wrapper i {
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .input-wrapper input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      width: 100%;
+      font-size: 13px;
     }
 
     .send-btn {
-      width: auto;
-      min-width: 80px;
-      padding: 0 16px;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
       border: none;
-      border-radius: 10px;
-      background: #8b5cf6;
-      color: white;
-      font-weight: bold;
+      color: #fff;
+      width: 42px;
+      height: 38px;
+      border-radius: 12px;
       cursor: pointer;
-    }
-    .video-link-row {
       display: flex;
-      gap: 8px;
-      margin-top: 12px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
     }
 
-    .video-link-row input {
-      min-width: 0;
-      flex: 1;
+    /* Bottom Action Controls */
+    .bottom-controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 0 10px;
     }
 
-    .load-btn {
-      width: auto;
-      min-width: 100px;
-      border: none;
-      border-radius: 10px;
-      background: #8b5cf6;
-      color: white;
-      font-weight: bold;
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
       cursor: pointer;
     }
 
-    .seek-row {
+    .circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(24, 15, 56, 0.9);
+      border: 1.5px solid #8b5cf6;
+      color: #fff;
+      font-size: 18px;
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+      transition: 0.2s;
     }
 
-    .seek-row input {
-      min-width: 0;
-      flex: 1;
+    .circle-btn.muted {
+      border-color: #ef4444;
+      color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
     }
 
-    @media (max-width: 800px) {
-      .app {
-        padding: 10px;
-      }
-
-      .main-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .topbar {
-        padding: 12px;
-      }
-
-      .brand {
-        font-size: 17px;
-      }
-
-      .room-badge {
-        font-size: 11px;
-        max-width: 150px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+    .circle-btn.leave {
+      background: #dc2626;
+      border-color: #f87171;
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.7);
     }
 
-    @media (max-width: 480px) {
-      .video-link-row,
-      .seek-row {
-        flex-direction: column;
-      }
-
-      .load-btn {
-        width: 100%;
-        min-height: 44px;
-      }
-
-      .chat-row {
-        flex-direction: column;
-      }
-
-      .send-btn {
-        width: 100%;
-        min-height: 44px;
-      }
+    .control-label {
+      font-size: 12px;
+      color: #e2e8f0;
     }
 
+    /* Simple Modal for Video Link */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #1a103c;
+      border: 1.5px solid #8b5cf6;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-content input {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #7c3aed;
+      background: #0d0722;
+      color: #fff;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
   </style>
 </head>
-
 <body>
-  <div class="app">
 
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">🎬</div>
-        <span>Watch Party</span>
+  <div class="app-container">
+    <!-- Top Header -->
+    <div class="header">
+      <button class="back-btn" onclick="history.back()"><i class="fa-solid fa-chevron-left"></i></button>
+      <div class="title-area">
+        <div class="title-row">
+          <i class="fa-solid fa-clapperboard"></i>
+          <span>Watch Party</span>
+        </div>
+        <div class="room-id">
+          Room ID: <strong id="roomIdText">dost123</strong>
+          <i class="fa-regular fa-copy" onclick="copyRoomId()" title="Copy Room ID"></i>
+        </div>
       </div>
-
-      <div
-        class="room-badge"
-        id="roomDisplay">
-        No room connected
+      <div class="online-status">
+        <span class="green-dot"></span>
+        <span id="onlineCount">10 Online</span>
+        <i class="fa-solid fa-user-group"></i>
       </div>
-    </header>
-
-    <div class="main-layout">
-
-      <main>
-        <section
-          class="panel video-panel">
-
-          <div class="video-header">
-            <div class="video-title">
-              Now Watching
-            </div>
-
-            <div class="live-status">
-              ● Sync Ready
-            </div>
-          </div>
-
-          <div class="player-wrap">
-
-            <video
-              id="video"
-              controls
-              playsinline
-              preload="metadata">
-            </video>
-
-            <div
-              id="youtubePlayer">
-            </div>
-
-          </div>
-          <div class="player-bottom">
-
-            <div class="video-link-row">
-              <input
-                id="videoUrl"
-                placeholder="Paste YouTube or direct video link">
-
-              <button
-                id="loadBtn"
-                class="load-btn">
-                Load Video
-              </button>
-            </div>
-
-            <div class="video-controls">
-              <button
-                id="playBtn"
-                class="control-btn primary">
-                ▶ Play / Sync
-              </button>
-
-              <button
-                id="pauseBtn"
-                class="control-btn">
-                ⏸ Pause / Sync
-              </button>
-            </div>
-
-            <div class="seek-row">
-              <input
-                id="seekTime"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="Time in seconds">
-
-              <button
-                id="seekBtn"
-                class="control-btn">
-                Seek
-              </button>
-            </div>
-
-          </div>
-        </section>
-      </main>
-      <aside>
-        <section class="panel">
-
-          <h2 class="section-title">
-            Join Watch Party
-          </h2>
-
-          <div class="input-group">
-            <label
-              class="input-label"
-              for="name">
-              Your Name
-            </label>
-
-            <input
-              id="name"
-              placeholder="Enter your name"
-              maxlength="30">
-          </div>
-
-          <div class="input-group">
-            <label
-              class="input-label"
-              for="room">
-              Room ID
-            </label>
-
-            <input
-              id="room"
-              placeholder="Enter the same Room ID"
-              maxlength="60"
-              value="dost123">
-          </div>
-
-          <button
-            id="connectBtn"
-            class="connect-btn">
-            Connect to Party
-          </button>
-
-          <p id="status">
-            Connect to a room first.
-          </p>
-
-        </section>
-        <section class="panel members-box">
-
-          <h2 class="section-title">
-            Online Members
-          </h2>
-
-          <div class="member-list">
-            <div class="member">
-
-              <div class="avatar">👤</div>
-
-              <div class="member-name">
-                Connect to see members
-              </div>
-
-              <div class="online-dot"></div>
-
-            </div>
-          </div>
-
-          <p class="small-note">
-            Both friends should use the same Room ID
-            to watch and sync the video together.
-          </p>
-
-        </section>
-      </aside>
-
     </div>
-    <section class="panel chat-panel">
 
-      <h2 class="section-title">
-        Live Chat 💬
-      </h2>
+    <!-- Video Player Section -->
+    <div class="video-wrapper">
+      <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()"></i>
+      
+      <!-- Default Thumbnail/Video -->
+      <video id="partyVideo" poster="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80">
+        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+      </video>
 
-      <div id="messages"></div>
+      <button class="center-play-btn" id="centerPlayBtn" onclick="togglePlay()">
+        <i class="fa-solid fa-play"></i>
+      </button>
 
-      <div class="chat-row">
-        <input
-          id="chatInput"
-          placeholder="Write a message..."
-          maxlength="1000">
+      <div class="video-controls-overlay">
+        <i class="fa-solid fa-play" id="smallPlayIcon" onclick="togglePlay()"></i>
+        <span class="time-text" id="timeDisplay">00:00 / 02:18:45</span>
+        <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" />
+        <i class="fa-solid fa-volume-high" id="volIcon" onclick="toggleVideoMute()"></i>
+        <i class="fa-solid fa-expand" onclick="toggleFullscreen()"></i>
+      </div>
+    </div>
 
-        <button
-          id="sendBtn"
-          class="send-btn">
-          Send
+    <!-- Add Video & Online Members Grid -->
+    <div class="members-section">
+      <button class="add-video-btn" onclick="openModal()">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Add Video
+      </button>
+      <div class="divider-line"></div>
+      <div class="avatars-grid" id="avatarsGrid">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+
+    <!-- Live Chat Section -->
+    <div class="chat-box">
+      <div class="chat-header">
+        <div class="chat-title">
+          <i class="fa-solid fa-comment-dots" style="color:#a855f7;"></i> Live Chat
+        </div>
+        <button class="clear-btn" onclick="clearChat()">
+          <i class="fa-regular fa-trash-can"></i> Clear
         </button>
       </div>
 
-      <p class="small-note">
-        Messages are shared in real time with
-        people connected to the same room.
-      </p>
+      <div class="messages-list" id="messagesList">
+        <div class="msg-row">
+          <img src="https://i.pravatar.cc/100?img=11" alt="Sangram" />
+          <div class="msg-content">
+            <div class="msg-meta">Sangram • <span>4:52 PM</span></div>
+            <div class="msg-bubble">Hi! Let’s watch together 😀</div>
+          </div>
+        </div>
+        <div class="msg-row">
+          <img src="https://i.pravatar.cc/100?img=12" alt="Friend1" />
+          <div class="msg-content">
+            <div class="msg-meta">Friend1 • <span>4:53 PM</span></div>
+            <div class="msg-bubble">Great! 👍</div>
+          </div>
+        </div>
+        <div class="msg-row">
+          <img src="https://i.pravatar.cc/100?img=13" alt="Raju" />
+          <div class="msg-content">
+            <div class="msg-meta">Raju • <span>4:54 PM</span></div>
+            <div class="msg-bubble">Nice Movie! 🎬</div>
+          </div>
+        </div>
+      </div>
 
-    </section>
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <i class="fa-regular fa-face-smile"></i>
+          <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleEnter(event)" />
+        </div>
+        <button class="send-btn" onclick="sendMessage()">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
 
+    <!-- Bottom Navigation Controls -->
+    <div class="bottom-controls">
+      <div class="control-item" onclick="toggleMic(this)">
+        <div class="circle-btn"><i class="fa-solid fa-microphone"></i></div>
+        <span class="control-label">Mic</span>
+      </div>
+      <div class="control-item" onclick="toggleMuteAll(this)">
+        <div class="circle-btn muted"><i class="fa-solid fa-microphone-slash"></i></div>
+        <span class="control-label">Mute</span>
+      </div>
+      <div class="control-item" onclick="syncSeek()">
+        <div class="circle-btn"><i class="fa-solid fa-expand"></i></div>
+        <span class="control-label">Seek</span>
+      </div>
+      <div class="control-item" onclick="togglePlay()">
+        <div class="circle-btn"><i class="fa-solid fa-pause" id="bottomPauseIcon"></i></div>
+        <span class="control-label" id="bottomPauseLabel">Pause</span>
+      </div>
+      <div class="control-item" onclick="leaveRoom()">
+        <div class="circle-btn leave"><i class="fa-solid fa-phone-slash"></i></div>
+        <span class="control-label">Leave</span>
+      </div>
+    </div>
   </div>
 
-  <script
-    src="https://www.youtube.com/iframe_api">
-  </script>
+  <!-- Add Video Link Modal -->
+  <div class="modal" id="videoModal">
+    <div class="modal-content">
+      <h4>Paste Video Link (MP4 / Direct URL)</h4>
+      <input type="text" id="videoUrlInput" placeholder="https://example.com/video.mp4" />
+      <div class="modal-actions">
+        <button style="background:#334155; color:#fff;" onclick="closeModal()">Cancel</button>
+        <button style="background:#7c3aed; color:#fff;" onclick="loadVideoUrl()">Load Video</button>
+      </div>
+    </div>
+  </div>
 
-  <script type="module">
-    import { initializeApp }
-      from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  <script>
+    // 10 Users Grid Data
+    const users = [
+      { name: "Sangram", img: "https://i.pravatar.cc/100?img=11" },
+      { name: "Friend1", img: "https://i.pravatar.cc/100?img=12" },
+      { name: "Raju", img: "https://i.pravatar.cc/100?img=13" },
+      { name: "Bikram", img: "https://i.pravatar.cc/100?img=14" },
+      { name: "Sunil", img: "https://i.pravatar.cc/100?img=15" },
+      { name: "Anil", img: "https://i.pravatar.cc/100?img=33" },
+      { name: "Pintu", img: "https://i.pravatar.cc/100?img=51" },
+      { name: "Rahul", img: "https://i.pravatar.cc/100?img=52" },
+      { name: "Deepak", img: "https://i.pravatar.cc/100?img=53" },
+      { name: "Samar", img: "https://i.pravatar.cc/100?img=59" }
+    ];
 
-    import {
-      getDatabase,
-      ref,
-      set,
-      onValue,
-      push,
-      onChildAdded,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    const avatarsGrid = document.getElementById("avatarsGrid");
+    users.forEach(u => {
+      avatarsGrid.innerHTML += `
+        <div class="user-card">
+          <div class="avatar-ring">
+            <img src="${u.img}" alt="${u.name}" />
+            <span class="status-badge"></span>
+          </div>
+          <span class="user-name">${u.name}</span>
+        </div>
+      `;
+    });
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAk280-D-y7IuRltK2j7hWlhGnCaSCFLXY",
-      authDomain: "watch-party-f30a3.firebaseapp.com",
-      databaseURL:
-        "https://watch-party-f30a3-default-rtdb.firebaseio.com",
-      projectId: "watch-party-f30a3",
-      storageBucket:
-        "watch-party-f30a3.firebasestorage.app",
-      messagingSenderId: "694842881570",
-      appId:
-        "1:694842881570:web:1ff85754e84ba7f0397c7b"
-    };
+    // Video Play / Pause Logic
+    const video = document.getElementById("partyVideo");
+    const centerPlayBtn = document.getElementById("centerPlayBtn");
+    const smallPlayIcon = document.getElementById("smallPlayIcon");
 
-    const $ = id =>
-      document.getElementById(id);
-
-    const video = $("video");
-
-    let db = null;
-    let roomRef = null;
-    let chatRef = null;
-    let connected = false;
-    let applyingRemote = false;
-    let lastCommandAt = 0;
-
-    let player = null;
-    let currentType = "video";
-    let currentUrl = "";
-
-    window.onYouTubeIframeAPIReady = () => {};
-    function setStatus(message) {
-      $("status").textContent = message;
-    }
-
-    function addMessage(
-      message,
-      system = false
-    ) {
-      const div =
-        document.createElement("div");
-
-      div.className =
-        "message" +
-        (system ? " system" : "");
-
-      div.textContent = message;
-
-      $("messages").appendChild(div);
-
-      $("messages").scrollTop =
-        $("messages").scrollHeight;
-    }
-
-    function getYouTubeId(url) {
-      try {
-        const parsed = new URL(url);
-
-        if (
-          parsed.hostname.includes(
-            "youtu.be"
-          )
-        ) {
-          return (
-            parsed.pathname.split("/")[1] ||
-            null
-          );
-        }
-
-        if (
-          parsed.hostname.includes(
-            "youtube.com"
-          )
-        ) {
-          const id =
-            parsed.searchParams.get("v");
-
-          if (id) return id;
-
-          const parts =
-            parsed.pathname.split("/");
-
-          const embedIndex =
-            parts.indexOf("embed");
-
-          if (
-            embedIndex !== -1 &&
-            parts[embedIndex + 1]
-          ) {
-            return parts[embedIndex + 1];
-          }
-
-          const shortsIndex =
-            parts.indexOf("shorts");
-
-          if (
-            shortsIndex !== -1 &&
-            parts[shortsIndex + 1]
-          ) {
-            return parts[shortsIndex + 1];
-          }
-        }
-
-        return null;
-
-      } catch {
-        return null;
-      }
-    }
-
-    function showPlayer(type) {
-      currentType = type;
-
-      if (type === "youtube") {
+    function togglePlay() {
+      if (video.paused) {
+        video.play();
+        centerPlayBtn.style.display = "none";
+        smallPlayIcon.className = "fa-solid fa-pause";
+      } else {
         video.pause();
-        video.style.display = "none";
-        $("youtubePlayer").style.display =
-          "block";
-      } else {
-        $("youtubePlayer").style.display =
-          "none";
-        video.style.display = "block";
-      }
-    }
-    function getCurrentTime() {
-      if (
-        currentType === "youtube" &&
-        player &&
-        typeof player.getCurrentTime ===
-          "function"
-      ) {
-        return player.getCurrentTime() || 0;
-      }
-
-      return Number.isFinite(
-        video.currentTime
-      )
-        ? video.currentTime
-        : 0;
-    }
-
-    function isPaused() {
-      if (
-        currentType === "youtube" &&
-        player &&
-        typeof player.getPlayerState ===
-          "function"
-      ) {
-        return (
-          player.getPlayerState() !==
-          YT.PlayerState.PLAYING
-        );
-      }
-
-      return video.paused;
-    }
-
-    function publishState(
-      action,
-      time = getCurrentTime()
-    ) {
-      if (!connected || !db) {
-        setStatus(
-          "Connect to a room first."
-        );
-        return Promise.resolve();
-      }
-
-      const room =
-        $("room").value.trim();
-
-      if (!room) {
-        return Promise.resolve();
-      }
-
-      return set(
-        ref(
-          db,
-          "watchRooms/" +
-            room +
-            "/state"
-        ),
-        {
-          action,
-          time: Number.isFinite(time)
-            ? time
-            : 0,
-          url:
-            currentUrl ||
-            $("videoUrl").value.trim(),
-          type: currentType,
-          commandAt: Date.now(),
-          updatedAt: serverTimestamp()
-        }
-      ).catch(error => {
-        console.error(error);
-
-        setStatus(
-          "Sync failed. Check internet and Firebase Database Rules."
-        );
-      });
-    }
-    async function loadYouTube(
-      url,
-      startTime = 0
-    ) {
-      const videoId =
-        getYouTubeId(url);
-
-      if (!videoId) {
-        setStatus(
-          "Please enter a valid YouTube link."
-        );
-        return;
-      }
-
-      currentUrl = url;
-      showPlayer("youtube");
-
-      function createPlayer() {
-        if (
-          !window.YT ||
-          !window.YT.Player
-        ) {
-          setStatus(
-            "YouTube player is still loading. Please try again."
-          );
-          return;
-        }
-
-        if (player) {
-          player.loadVideoById({
-            videoId: videoId,
-            startSeconds: startTime
-          });
-          return;
-        }
-
-        player = new YT.Player(
-          "youtubePlayer",
-          {
-            width: "100%",
-            height: "100%",
-            videoId: videoId,
-
-            playerVars: {
-              playsinline: 1
-            },
-
-            events: {
-              onReady: event => {
-                if (startTime > 0) {
-                  event.target.seekTo(
-                    startTime,
-                    true
-                  );
-                }
-
-                setStatus(
-                  "YouTube video loaded."
-                );
-              },
-
-              onStateChange: event => {
-                if (
-                  applyingRemote ||
-                  !connected
-                ) {
-                  return;
-                }
-
-                if (
-                  event.data ===
-                  YT.PlayerState.PLAYING
-                ) {
-                  publishState(
-                    "play",
-                    getCurrentTime()
-                  );
-                }
-
-                if (
-                  event.data ===
-                  YT.PlayerState.PAUSED
-                ) {
-                  publishState(
-                    "pause",
-                    getCurrentTime()
-                  );
-                }
-              }
-            }
-          }
-        );
-      }
-
-      if (
-        window.YT &&
-        window.YT.Player
-      ) {
-        createPlayer();
-      } else {
-        window.onYouTubeIframeAPIReady =
-          createPlayer;
-      }
-    }
-    function loadDirectVideo(
-      url,
-      startTime = 0
-    ) {
-      currentUrl = url;
-      showPlayer("video");
-
-      if (player) {
-        player.destroy();
-        player = null;
-        $("youtubePlayer").innerHTML = "";
-      }
-
-      video.src = url;
-      video.load();
-
-      video.onloadedmetadata = () => {
-        if (startTime > 0) {
-          video.currentTime = startTime;
-        }
-
-        setStatus(
-          "Video loaded successfully."
-        );
-      };
-    }
-
-    async function loadVideo(
-      url,
-      startTime = 0
-    ) {
-      if (!url) {
-        setStatus(
-          "Please enter a video link."
-        );
-        return;
-      }
-
-      const youtubeId =
-        getYouTubeId(url);
-
-      if (youtubeId) {
-        await loadYouTube(
-          url,
-          startTime
-        );
-      } else {
-        loadDirectVideo(
-          url,
-          startTime
-        );
+        centerPlayBtn.style.display = "flex";
+        smallPlayIcon.className = "fa-solid fa-play";
       }
     }
 
-    $("loadBtn").addEventListener(
-      "click",
-      async () => {
-        const url =
-          $("videoUrl").value.trim();
-
-        if (!url) {
-          setStatus(
-            "Please enter a video link."
-          );
-          return;
-        }
-
-        try {
-          const parsed = new URL(url);
-
-          if (
-            parsed.protocol !== "http:" &&
-            parsed.protocol !== "https:"
-          ) {
-            throw new Error(
-              "Invalid link"
-            );
-          }
-
-          await loadVideo(url, 0);
-
-          if (connected) {
-            publishState("pause", 0);
-          }
-
-        } catch (error) {
-          setStatus(
-            "Please enter a valid video link."
-          );
-        }
-      }
-    );
-    function applyRemoteState(state) {
-      if (
-        !state ||
-        !state.commandAt ||
-        state.commandAt <= lastCommandAt
-      ) {
-        return;
-      }
-
-      lastCommandAt = state.commandAt;
-
-      applyingRemote = true;
-
-      const finish = () => {
-        applyingRemote = false;
-      };
-
-      if (
-        state.url &&
-        state.url !== currentUrl
-      ) {
-        $("videoUrl").value = state.url;
-
-        loadVideo(
-          state.url,
-          Number(state.time) || 0
-        ).then(() => {
-          applyRemoteAction(state);
-          finish();
-        }).catch(() => {
-          finish();
-        });
-
-        return;
-      }
-
-      applyRemoteAction(state);
-      finish();
+    function toggleVideoMute() {
+      video.muted = !video.muted;
+      document.getElementById("volIcon").className = video.muted 
+        ? "fa-solid fa-volume-xmark" 
+        : "fa-solid fa-volume-high";
     }
 
-    function applyRemoteAction(state) {
-      const time =
-        Number(state.time) || 0;
+    function toggleFullscreen() {
+      if (video.requestFullscreen) video.requestFullscreen();
+    }
 
-      if (currentType === "youtube") {
-        if (
-          player &&
-          typeof player.seekTo ===
-            "function"
-        ) {
-          player.seekTo(time, true);
+    // Chat Functions
+    function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
 
-          if (state.action === "play") {
-            player.playVideo();
-          } else if (
-            state.action === "pause"
-          ) {
-            player.pauseVideo();
-          }
-        }
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const msgList = document.getElementById("messagesList");
+      msgList.innerHTML += `
+        <div class="msg-row">
+          <img src="https://i.pravatar.cc/100?img=11" alt="You" />
+          <div class="msg-content">
+            <div class="msg-meta">You • <span>${now}</span></div>
+            <div class="msg-bubble">${text}</div>
+          </div>
+        </div>
+      `;
+      input.value = "";
+      msgList.scrollTop = msgList.scrollHeight;
+    }
 
-        return;
+    function handleEnter(e) {
+      if (e.key === "Enter") sendMessage();
+    }
+
+    function clearChat() {
+      document.getElementById("messagesList").innerHTML = "";
+    }
+
+    // Modal & Video Loader
+    function openModal() { document.getElementById("videoModal").style.display = "flex"; }
+    function closeModal() { document.getElementById("videoModal").style.display = "none"; }
+
+    function loadVideoUrl() {
+      const url = document.getElementById("videoUrlInput").value.trim();
+      if (url) {
+        video.src = url;
+        video.play();
+        centerPlayBtn.style.display = "none";
       }
+      closeModal();
+    }
 
-      if (Number.isFinite(time)) {
-        video.currentTime = time;
-      }
+    function copyRoomId() {
+      const roomId = document.getElementById("roomIdText").innerText;
+      navigator.clipboard.writeText(roomId);
+      alert("Room ID copied: " + roomId);
+    }
 
-      if (state.action === "play") {
-        video.play().catch(() => {});
-      } else if (state.action === "pause") {
-        video.pause();
+    function toggleMic(el) {
+      el.querySelector(".circle-btn").classList.toggle("muted");
+    }
+
+    function leaveRoom() {
+      if (confirm("Are you sure you want to leave the Watch Party?")) {
+        window.location.reload();
       }
     }
-    $("connectBtn").addEventListener(
-      "click",
-      async () => {
-        const name =
-          $("name").value.trim() ||
-          "Friend";
-
-        const room =
-          $("room").value.trim();
-
-        if (!room) {
-          setStatus(
-            "Please enter a Room ID."
-          );
-          return;
-        }
-
-        try {
-          const app =
-            initializeApp(firebaseConfig);
-
-          db = getDatabase(app);
-
-          roomRef = ref(
-            db,
-            "watchRooms/" +
-              room +
-              "/state"
-          );
-
-          chatRef = ref(
-            db,
-            "watchRooms/" +
-              room +
-              "/chat"
-          );
-
-          connected = true;
-
-          $("roomDisplay").textContent =
-            "Room: " + room;
-
-          setStatus(
-            "Connected! Room: " + room
-          );
-
-          addMessage(
-            name +
-              " joined the Watch Party.",
-            true
-          );
-
-          onValue(
-            roomRef,
-            snapshot => {
-              const state =
-                snapshot.val();
-
-              if (state) {
-                applyRemoteState(state);
-              }
-            }
-          );
-
-          let chatStarted = false;
-
-          onChildAdded(
-            chatRef,
-            snapshot => {
-              if (!chatStarted) {
-                chatStarted = true;
-              }
-
-              const message =
-                snapshot.val();
-
-              if (
-                message &&
-                message.text
-              ) {
-                addMessage(
-                  (message.name ||
-                    "Friend") +
-                    ": " +
-                    message.text
-                );
-              }
-            }
-          );
-
-        } catch (error) {
-          console.error(error);
-
-          connected = false;
-
-          setStatus(
-            "Connection failed. Check Firebase configuration and Database Rules."
-          );
-        }
-      }
-    );
-    $("playBtn").addEventListener(
-      "click",
-      () => {
-        applyingRemote = false;
-
-        if (
-          currentType === "youtube" &&
-          player
-        ) {
-          player.playVideo();
-        } else {
-          video.play().catch(error => {
-            console.error(error);
-          });
-        }
-
-        publishState(
-          "play",
-          getCurrentTime()
-        );
-      }
-    );
-
-    $("pauseBtn").addEventListener(
-      "click",
-      () => {
-        if (
-          currentType === "youtube" &&
-          player
-        ) {
-          player.pauseVideo();
-        } else {
-          video.pause();
-        }
-
-        publishState(
-          "pause",
-          getCurrentTime()
-        );
-      }
-    );
-
-    $("seekBtn").addEventListener(
-      "click",
-      () => {
-        const time = Number(
-          $("seekTime").value
-        );
-
-        if (
-          !Number.isFinite(time) ||
-          time < 0
-        ) {
-          setStatus(
-            "Please enter a valid time."
-          );
-          return;
-        }
-
-        if (
-          currentType === "youtube" &&
-          player
-        ) {
-          player.seekTo(time, true);
-        } else {
-          video.currentTime = time;
-        }
-
-        publishState("seek", time);
-      }
-    );
-
-    $("sendBtn").addEventListener(
-      "click",
-      () => {
-        const text =
-          $("chatInput").value.trim();
-
-        const name =
-          $("name").value.trim() ||
-          "Friend";
-
-        if (!text || !chatRef) {
-          return;
-        }
-
-        push(chatRef, {
-          name: name,
-          text: text,
-          createdAt: Date.now()
-        });
-
-        $("chatInput").value = "";
-      }
-    );
-
-    $("chatInput").addEventListener(
-      "keydown",
-      event => {
-        if (event.key === "Enter") {
-          $("sendBtn").click();
-        }
-      }
-    );
-
-    video.addEventListener(
-      "play",
-      () => {
-        if (
-          connected &&
-          !applyingRemote &&
-          currentType === "video"
-        ) {
-          publishState(
-            "play",
-            getCurrentTime()
-          );
-        }
-      }
-    );
-
-    video.addEventListener(
-      "pause",
-      () => {
-        if (
-          connected &&
-          !applyingRemote &&
-          currentType === "video"
-        ) {
-          publishState(
-            "pause",
-            getCurrentTime()
-          );
-        }
-      }
-    );
-    video.addEventListener(
-      "seeked",
-      () => {
-        if (
-          connected &&
-          !applyingRemote &&
-          currentType === "video"
-        ) {
-          publishState(
-            isPaused() ? "pause" : "play",
-            getCurrentTime()
-          );
-        }
-      }
-    );
-
-    window.addEventListener(
-      "beforeunload",
-      () => {
-        if (
-          currentType === "video" &&
-          !video.paused
-        ) {
-          video.pause();
-        }
-      }
-    );
   </script>
 </body>
 </html>
