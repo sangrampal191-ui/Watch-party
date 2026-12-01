@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Party Hub</title>
+  <title>Hangout &amp; Watch Party</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     * {
@@ -14,60 +14,82 @@
     }
 
     body {
-      background: #e9ecf3;
-      color: #18181b;
+      background: #0d0722;
+      color: #ffffff;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
     }
 
-    .phone-frame {
+    /* ================= HOME VIEW (SCREENSHOT INSPIRED) ================= */
+    #homeView {
       width: 100%;
-      max-width: 430px;
+      max-width: 450px;
       min-height: 100vh;
-      background: linear-gradient(180deg, #f3e8d8 0%, #fbf8f4 26%, #ffffff 48%);
-      position: relative;
+      background: linear-gradient(180deg, #f3e4d0 0%, #fbf7f2 24%, #ffffff 45%, #f8f9fc 100%);
+      color: #18181b;
       padding-bottom: 84px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-      overflow-x: hidden;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
     }
 
-    /* Top Bar */
-    .top-bar {
+    #homeView.hidden {
+      display: none;
+    }
+
+    .home-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 14px 10px;
+      padding: 14px 14px 8px;
       gap: 8px;
     }
 
-    .left-profile-group {
+    .home-left-group {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .corner-dp {
-      width: 42px;
-      height: 42px;
+    .home-dp-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .home-dp-img {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #ffffff;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-      cursor: pointer;
-      transition: transform 0.15s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
     }
 
-    .corner-dp:active {
-      transform: scale(0.95);
+    .home-dp-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
     }
 
-    .coin-pill {
+    .home-coin-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       padding: 4px 10px 4px 5px;
       border-radius: 999px;
       font-size: 13px;
@@ -76,7 +98,7 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     }
 
-    .coin-icon {
+    .home-coin-icon {
       width: 20px;
       height: 20px;
       border-radius: 50%;
@@ -88,36 +110,35 @@
       justify-content: center;
     }
 
-    .coin-plus {
+    .home-coin-plus {
       color: #f59e0b;
       font-weight: 800;
       font-size: 15px;
       cursor: pointer;
-      padding: 0 2px;
       user-select: none;
     }
 
-    .user-chip {
+    .home-profile-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       padding: 4px 10px 4px 4px;
       border-radius: 999px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.07);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       max-width: 155px;
       cursor: pointer;
     }
 
-    .user-chip img {
+    .home-profile-chip img {
       width: 26px;
       height: 26px;
       border-radius: 50%;
       object-fit: cover;
     }
 
-    .user-chip span {
+    .home-profile-chip span {
       font-size: 12px;
       font-weight: 600;
       color: #1f2937;
@@ -126,16 +147,16 @@
       text-overflow: ellipsis;
     }
 
-    /* Quick 3 Shortcuts Row */
-    .quick-row {
+    /* 3 Top Shortcut Tiles (like Ranking / Tasks / Friends in screenshot) */
+    .home-tiles-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      padding: 8px 14px 14px;
+      padding: 10px 14px 14px;
       text-align: center;
     }
 
-    .quick-card {
+    .home-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -143,8 +164,8 @@
       cursor: pointer;
     }
 
-    .quick-thumb {
-      width: 66px;
+    .home-tile-box {
+      width: 64px;
       height: 54px;
       border-radius: 16px;
       display: flex;
@@ -155,40 +176,40 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
     }
 
-    .quick-thumb.party {
-      background: linear-gradient(135deg, #7c3aed, #ec4899);
+    .home-tile-box.dp-tile {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
     }
 
-    .quick-thumb.add {
+    .home-tile-box.friend-tile {
       background: linear-gradient(135deg, #10b981, #059669);
     }
 
-    .quick-thumb.dm {
+    .home-tile-box.dm-tile {
       background: linear-gradient(135deg, #3b82f6, #2563eb);
     }
 
-    .quick-label {
+    .home-tile-label {
       font-size: 12px;
       font-weight: 600;
       color: #27272a;
     }
 
     /* Section Header */
-    .section-head {
+    .home-sec-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 4px 14px 8px;
     }
 
-    .section-title {
+    .home-sec-title {
       font-size: 22px;
       font-weight: 800;
       color: #111827;
       letter-spacing: -0.3px;
     }
 
-    .pill-action {
+    .home-room-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -203,8 +224,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
-    /* Recent Tags Strip */
-    .recent-strip {
+    .home-recent-row {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -212,13 +232,13 @@
       overflow-x: auto;
     }
 
-    .recent-label {
+    .home-recent-label {
       font-size: 12px;
       color: #6b7280;
       white-space: nowrap;
     }
 
-    .recent-tag {
+    .home-recent-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -232,19 +252,19 @@
       cursor: pointer;
     }
 
-    /* Banner Cards */
-    .cards-stack {
+    /* Main Banners (Screenshot Ribbon Style) */
+    .home-banners {
       display: flex;
       flex-direction: column;
       gap: 12px;
       padding: 0 14px;
     }
 
-    .banner-card {
+    .home-banner {
       position: relative;
       height: 82px;
       border-radius: 18px;
-      padding: 0 20px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -253,27 +273,26 @@
       border: 2px solid #f5d08a;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
       overflow: hidden;
+      transition: transform 0.14s ease;
     }
 
-    .banner-card.orange {
-      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+    .home-banner:active {
+      transform: scale(0.99);
     }
 
-    .banner-card.blue {
-      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+    .home-banner.watch-party-banner {
+      background: linear-gradient(90deg, #7c3aed 0%, #9333ea 55%, #c084fc 100%);
     }
 
-    .banner-card.purple {
-      background: linear-gradient(90deg, #7c3aed 0%, #a855f7 100%);
+    .home-banner.friend-banner {
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
     }
 
-    .banner-title {
-      font-size: 19px;
-      font-weight: 800;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    .home-banner.dm-banner {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
     }
 
-    .banner-badge {
+    .home-banner-badge {
       position: absolute;
       top: 0;
       left: 0;
@@ -285,7 +304,20 @@
       border-bottom-right-radius: 10px;
     }
 
-    .banner-icon-box {
+    .home-banner-text {
+      font-size: 19px;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .home-banner-sub {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .home-banner-icon {
       width: 50px;
       height: 50px;
       border-radius: 14px;
@@ -293,121 +325,119 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 23px;
+      flex-shrink: 0;
     }
 
-    /* Sub-panels */
-    .view-panel {
+    /* Home Drawers for Add Friend & DM */
+    .home-drawer {
       display: none;
-      padding: 0 14px 12px;
-    }
-
-    .view-panel.active {
-      display: block;
-    }
-
-    .soft-box {
+      margin: 12px 14px 0;
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 16px;
       padding: 14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     }
 
-    .input-row {
+    .home-drawer.open {
+      display: block;
+    }
+
+    .home-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .home-drawer-top h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .home-close-btn {
+      background: #f3f4f6;
+      border: none;
+      color: #374151;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .home-input-row {
       display: flex;
       gap: 8px;
     }
 
-    .input-row input {
+    .home-input-row input {
       flex: 1;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid #d1d5db;
       font-size: 13px;
+      color: #111827;
       outline: none;
     }
 
-    .input-row input:focus {
-      border-color: #7c3aed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    .home-btn {
+      background: #7c3aed;
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .status-note {
+    .home-list-box {
+      margin-top: 10px;
       font-size: 12px;
-      color: #4b5563;
-      line-height: 1.45;
-    }
-
-    .dm-log {
-      min-height: 70px;
-      max-height: 150px;
-      overflow-y: auto;
-      background: #f9fafb;
-      border: 1px solid #f3f4f6;
-      border-radius: 10px;
-      padding: 8px 10px;
+      color: #374151;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
+      max-height: 130px;
+      overflow-y: auto;
     }
 
-    /* Toast Notification */
-    .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: #18181b;
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
+    .friend-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .friend-chip {
+      background: #f3e8ff;
+      color: #5b21b6;
+      font-size: 11px;
       font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 40;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
+    /* Home Bottom Bar */
+    .home-bottom-nav {
       position: fixed;
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 430px;
+      max-width: 450px;
       background: #ffffff;
       border-top: 1px solid #e5e7eb;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding: 8px 4px 10px;
-      z-index: 20;
+      z-index: 25;
     }
 
-    .nav-item {
+    .home-nav-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -420,351 +450,1842 @@
       cursor: pointer;
     }
 
-    .nav-item i {
+    .home-nav-btn i {
       font-size: 18px;
     }
 
-    .nav-item.active {
+    .home-nav-btn.active {
       color: #111827;
     }
 
-    .nav-item.active i {
-      color: #f59e0b;
+    .home-nav-btn.active i {
+      color: #7c3aed;
+    }
+
+    /* ================= WATCH PARTY VIEW (ORIGINAL CODE) ================= */
+    #watchPartyView {
+      display: none;
+      width: 100%;
+      justify-content: center;
+      padding: 12px;
+      background: radial-gradient(circle at top center, #250e52 0%, #0d0722 50%, #070414 100%);
+      min-height: 100vh;
+    }
+
+    #watchPartyView.active {
+      display: flex;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header Section */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1.5px solid #8b5cf6;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+    }
+
+    .title-area {
+      text-align: center;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .title-row i {
+      color: #a855f7;
+      font-size: 24px;
+    }
+
+    .title-row span {
+      background: linear-gradient(90deg, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .room-id {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .room-id i {
+      cursor: pointer;
+      color: #a855f7;
+    }
+
+    .online-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .green-dot {
+      width: 9px;
+      height: 9px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Video Player Box */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #8b5cf6;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.55);
+      background: #000;
+    }
+
+    .video-wrapper video,
+    .video-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+    }
+
+    .video-wrapper iframe {
+      display: none;
+    }
+
+    .video-wrapper.yt-active video,
+    .video-wrapper.yt-active .video-controls-overlay {
+      display: none;
+    }
+
+    .video-wrapper.yt-active iframe {
+      display: block;
+    }
+
+    .upload-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 10, 35, 0.88);
+      border: 1px solid #a855f7;
+      color: #f3e8ff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 4;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-status-pill.show {
+      display: flex;
+    }
+
+    .top-expand {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      z-index: 3;
+      background: rgba(15, 10, 35, 0.6);
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .center-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(15, 10, 35, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .video-controls-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 12px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .video-controls-overlay i {
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .time-text {
+      font-size: 11px;
+      white-space: nowrap;
+      color: #f1f5f9;
+    }
+
+    .seek-bar {
+      flex: 1;
+      height: 4px;
+      accent-color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Quick YouTube Presets Strip */
+    .yt-presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #7c3aed transparent;
+    }
+
+    .yt-badge-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e9d5ff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .yt-badge-label i {
+      color: #ff4d4d;
+      font-size: 14px;
+    }
+
+    .preset-chip {
+      background: rgba(23, 14, 52, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      color: #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .preset-chip:hover {
+      border-color: #c084fc;
+      background: rgba(124, 58, 237, 0.25);
+    }
+
+    .preset-chip.active {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-color: #d8b4fe;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+    }
+
+    /* Add Video + Friends Avatars Row */
+    .members-section {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .video-actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .add-video-btn,
+    .gallery-btn {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border: 1.5px solid #a855f7;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 25px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+    }
+
+    .gallery-btn {
+      background: rgba(23, 14, 52, 0.9);
+      border-color: #c084fc;
+    }
+
+    .divider-line {
+      width: 1px;
+      height: 85px;
+      background: rgba(168, 85, 247, 0.35);
+    }
+
+    .avatars-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px 6px;
+      flex: 1;
+      min-height: 58px;
+      align-content: start;
+    }
+
+    .user-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+    }
+
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      background: #22c55e;
+      border: 1.5px solid #12092c;
+      border-radius: 50%;
+    }
+
+    .user-name {
+      font-size: 10px;
+      color: #e2e8f0;
+      margin-top: 3px;
+      max-width: 46px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Live Chat Box */
+    .chat-box {
+      position: relative;
+      background: rgba(23, 14, 52, 0.75);
+      border: 1.5px solid #7c3aed;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 0 18px rgba(124, 58, 237, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+      padding-bottom: 8px;
+    }
+
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .clear-btn {
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px solid #8b5cf6;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .messages-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .msg-row img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid #a855f7;
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: #c084fc;
+      font-weight: 600;
+    }
+
+    .msg-meta span {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .msg-bubble {
+      background: rgba(59, 43, 112, 0.7);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #f8fafc;
+      width: fit-content;
+      word-break: break-word;
+    }
+
+    .chat-input-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: rgba(15, 10, 35, 0.85);
+      border: 1px solid #6d28d9;
+      border-radius: 12px;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .input-wrapper i {
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .input-wrapper input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .emoji-bar {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      background: rgba(15, 10, 35, 0.95);
+      border: 1px solid #7c3aed;
+      border-radius: 10px;
+    }
+
+    .emoji-bar.open {
+      display: flex;
+    }
+
+    .emoji-btn {
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border: none;
+      color: #fff;
+      width: 42px;
+      height: 38px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
+    }
+
+    /* Bottom Action Controls */
+    .bottom-controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 0 10px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(24, 15, 56, 0.9);
+      border: 1.5px solid #8b5cf6;
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+      transition: 0.2s;
+    }
+
+    .circle-btn.muted {
+      border-color: #ef4444;
+      color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+    }
+
+    .circle-btn.leave {
+      background: #dc2626;
+      border-color: #f87171;
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.7);
+    }
+
+    .control-label {
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    /* Simple Modal for Video Link */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #1a103c;
+      border: 1.5px solid #8b5cf6;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-content small {
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .modal-content input[type="text"] {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #7c3aed;
+      background: #0d0722;
+      color: #fff;
+      outline: none;
+    }
+
+    .modal-gallery-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed #c084fc;
+      background: rgba(124, 58, 237, 0.2);
+      color: #f3e8ff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
 
-  <div class="phone-frame">
-    <!-- Hidden File Input for DP Change -->
-    <input type="file" id="dpFileInput" accept="image/*" style="display: none;" />
+  <!-- ================= HOME PAGE ================= -->
+  <div id="homeView">
+    <input type="file" id="homeDpInput" accept="image/*" style="display: none;" />
 
-    <!-- Top Corner DP, Coins & Profile Chip -->
-    <div class="top-bar">
-      <div class="left-profile-group">
-        <img
-          id="topCornerDp"
-          class="corner-dp"
-          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop"
-          alt="DP"
-          title="Tap to change DP"
-        />
-        <div class="coin-pill">
-          <span class="coin-icon"><i class="fa-solid fa-coins"></i></span>
-          <span id="coinCount">540</span>
-          <span class="coin-plus" id="addCoinBtn" title="Add 10 Coins">+</span>
+    <!-- Top Bar: DP (Changeable), Coins, Profile Chip -->
+    <div class="home-top-bar">
+      <div class="home-left-group">
+        <div class="home-dp-wrap" onclick="triggerDpChange()" title="Tap to set / change DP">
+          <img
+            id="homeDpImg"
+            class="home-dp-img"
+            src="https://i.pravatar.cc/120?img=11"
+            alt="DP"
+          />
+          <span class="home-dp-badge"><i class="fa-solid fa-camera"></i></span>
+        </div>
+
+        <div class="home-coin-pill">
+          <span class="home-coin-icon"><i class="fa-solid fa-coins"></i></span>
+          <span id="homeCoinCount">540</span>
+          <span class="home-coin-plus" onclick="addHomeCoins()">+</span>
         </div>
       </div>
 
-      <div class="user-chip" id="editNameChip" title="Tap to edit name">
+      <div class="home-profile-chip" onclick="editHomeName()" title="Tap to change name">
         <img
-          id="chipDp"
-          src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop"
-          alt="User"
+          id="homeChipAvatar"
+          src="https://i.pravatar.cc/120?img=11"
+          alt="Profile"
         />
-        <span id="profileNameText">Aarav Sharma</span>
+        <span id="homeUserNameText">Guest</span>
       </div>
     </div>
 
-    <!-- Quick Options Row -->
-    <div class="quick-row">
-      <div class="quick-card" onclick="openPanel('party')">
-        <div class="quick-thumb party">
-          <i class="fa-solid fa-tv"></i>
+    <!-- 3 Quick Action Tiles (Set DP / Add Friend / DM) -->
+    <div class="home-tiles-row">
+      <div class="home-tile" onclick="triggerDpChange()">
+        <div class="home-tile-box dp-tile">
+          <i class="fa-solid fa-image"></i>
         </div>
-        <span class="quick-label">Watch Party</span>
+        <span class="home-tile-label">Set DP</span>
       </div>
 
-      <div class="quick-card" onclick="openPanel('friend')">
-        <div class="quick-thumb add">
+      <div class="home-tile" onclick="openHomeDrawer('friend')">
+        <div class="home-tile-box friend-tile">
           <i class="fa-solid fa-user-plus"></i>
         </div>
-        <span class="quick-label">Add Friend</span>
+        <span class="home-tile-label">Add Friend</span>
       </div>
 
-      <div class="quick-card" onclick="openPanel('dm')">
-        <div class="quick-thumb dm">
+      <div class="home-tile" onclick="openHomeDrawer('dm')">
+        <div class="home-tile-box dm-tile">
           <i class="fa-solid fa-comment-dots"></i>
         </div>
-        <span class="quick-label">DM</span>
+        <span class="home-tile-label">DM</span>
       </div>
     </div>
 
-    <!-- Home Feed View -->
-    <div id="panel-home" class="view-panel active">
-      <div class="section-head">
-        <h2 class="section-title">Watch &amp; Hangout</h2>
-        <button class="pill-action" onclick="openPanel('party')">
-          <i class="fa-solid fa-door-open"></i> Party Room
-        </button>
+    <!-- Section Title & Room Pill -->
+    <div class="home-sec-header">
+      <h2 class="home-sec-title">Party Lounge</h2>
+      <button type="button" class="home-room-pill" onclick="enterWatchParty()">
+        <i class="fa-solid fa-play" style="color:#7c3aed;"></i> Join Room
+      </button>
+    </div>
+
+    <div class="home-recent-row">
+      <span class="home-recent-label">Quick actions :</span>
+      <span class="home-recent-chip" onclick="enterWatchParty()">🎬 Watch Party</span>
+      <span class="home-recent-chip" onclick="openHomeDrawer('friend')">➕ Add Friend</span>
+      <span class="home-recent-chip" onclick="openHomeDrawer('dm')">💬 DM</span>
+    </div>
+
+    <!-- Main Banners (Click Watch Party to Open Watch Party) -->
+    <div class="home-banners">
+      <div class="home-banner watch-party-banner" onclick="enterWatchParty()">
+        <span class="home-banner-badge">Live Sync</span>
+        <div>
+          <div class="home-banner-text">Watch Party</div>
+          <div class="home-banner-sub">Tap to open Watch Party room &amp; stream together</div>
+        </div>
+        <div class="home-banner-icon"><i class="fa-solid fa-clapperboard"></i></div>
       </div>
 
-      <div class="recent-strip">
-        <span class="recent-label">Recent :</span>
-        <span class="recent-tag" onclick="openPanel('party')">🎬 Movie Night</span>
-        <span class="recent-tag" onclick="openPanel('friend')">👥 Friends</span>
-        <span class="recent-tag" onclick="openPanel('dm')">💬 Quick DM</span>
+      <div class="home-banner friend-banner" onclick="openHomeDrawer('friend')">
+        <div>
+          <div class="home-banner-text">Add Friend</div>
+          <div class="home-banner-sub">Add friends by name or ID to your list</div>
+        </div>
+        <div class="home-banner-icon"><i class="fa-solid fa-user-group"></i></div>
       </div>
 
-      <div class="cards-stack">
-        <div class="banner-card orange" onclick="openPanel('party')">
-          <span class="banner-title">Watch Party Room</span>
-          <div class="banner-icon-box"><i class="fa-solid fa-clapperboard"></i></div>
+      <div class="home-banner dm-banner" onclick="openHomeDrawer('dm')">
+        <div>
+          <div class="home-banner-text">Direct Message (DM)</div>
+          <div class="home-banner-sub">Send a quick private message to a friend</div>
         </div>
-
-        <div class="banner-card blue" onclick="openPanel('friend')">
-          <span class="banner-title">Add Friends by ID</span>
-          <div class="banner-icon-box"><i class="fa-solid fa-user-group"></i></div>
-        </div>
-
-        <div class="banner-card purple" onclick="openPanel('dm')">
-          <span class="banner-badge">New</span>
-          <span class="banner-title">Direct Messages</span>
-          <div class="banner-icon-box"><i class="fa-solid fa-paper-plane"></i></div>
-        </div>
+        <div class="home-banner-icon"><i class="fa-solid fa-paper-plane"></i></div>
       </div>
     </div>
 
-    <!-- Watch Party Sub-panel -->
-    <div id="panel-party" class="view-panel">
-      <div class="soft-box">
-        <div class="section-head" style="padding:0;">
-          <h3 style="font-size:17px;">Watch Party</h3>
-          <button class="pill-action" onclick="openPanel('home')">Back</button>
-        </div>
-        <p class="status-note">Room Code: <strong>WP-8042</strong> • Synced video session ready.</p>
-        <div class="input-row">
-          <input type="text" id="partyLinkInput" placeholder="Paste video link or room code..." />
-          <button class="btn-primary" onclick="setPartyStatus()">Load</button>
-        </div>
-        <p class="status-note" id="partyStatusMsg">No video loaded yet.</p>
+    <!-- Add Friend Drawer -->
+    <div class="home-drawer" id="drawer-friend">
+      <div class="home-drawer-top">
+        <h3>Add Friend</h3>
+        <button type="button" class="home-close-btn" onclick="closeHomeDrawers()">Close</button>
       </div>
+      <div class="home-input-row">
+        <input type="text" id="homeFriendInput" placeholder="Enter friend name or ID..." onkeydown="handleHomeFriendEnter(event)" />
+        <button type="button" class="home-btn" onclick="addHomeFriend()">Add</button>
+      </div>
+      <div class="friend-pill-list" id="homeFriendsList"></div>
     </div>
 
-    <!-- Add Friend Sub-panel -->
-    <div id="panel-friend" class="view-panel">
-      <div class="soft-box">
-        <div class="section-head" style="padding:0;">
-          <h3 style="font-size:17px;">Add Friend</h3>
-          <button class="pill-action" onclick="openPanel('home')">Back</button>
-        </div>
-        <div class="input-row">
-          <input type="text" id="friendIdInput" placeholder="Enter Friend ID (e.g. USER102)" />
-          <button class="btn-primary" onclick="addFriendDemo()">Add</button>
-        </div>
-        <p class="status-note" id="friendStatusMsg"></p>
+    <!-- DM Drawer -->
+    <div class="home-drawer" id="drawer-dm">
+      <div class="home-drawer-top">
+        <h3>Direct Message</h3>
+        <button type="button" class="home-close-btn" onclick="closeHomeDrawers()">Close</button>
       </div>
+      <div class="home-input-row" style="margin-bottom: 8px;">
+        <input type="text" id="homeDmToInput" placeholder="To (Friend name)..." style="max-width: 130px;" />
+        <input type="text" id="homeDmMsgInput" placeholder="Write DM..." onkeydown="handleHomeDmEnter(event)" />
+        <button type="button" class="home-btn" onclick="sendHomeDm()">Send</button>
+      </div>
+      <div class="home-list-box" id="homeDmLog"></div>
     </div>
 
-    <!-- DM Sub-panel -->
-    <div id="panel-dm" class="view-panel">
-      <div class="soft-box">
-        <div class="section-head" style="padding:0;">
-          <h3 style="font-size:17px;">Direct Message</h3>
-          <button class="pill-action" onclick="openPanel('home')">Back</button>
-        </div>
-        <div id="dmLog" class="status-note dm-log"></div>
-        <div class="input-row">
-          <input type="text" id="dmInput" placeholder="Write a message..." />
-          <button class="btn-primary" onclick="sendDmDemo()">Send</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Navigation -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" id="nav-home" onclick="openPanel('home')">
+    <!-- Home Bottom Navigation -->
+    <nav class="home-bottom-nav">
+      <button type="button" class="home-nav-btn active" id="hnav-home" onclick="closeHomeDrawers()">
         <i class="fa-solid fa-house"></i>
         <span>Home</span>
       </button>
-      <button class="nav-item" id="nav-party" onclick="openPanel('party')">
+      <button type="button" class="home-nav-btn" onclick="enterWatchParty()">
         <i class="fa-solid fa-tv"></i>
-        <span>Party</span>
+        <span>Watch Party</span>
       </button>
-      <button class="nav-item" id="nav-friend" onclick="openPanel('friend')">
+      <button type="button" class="home-nav-btn" onclick="openHomeDrawer('friend')">
         <i class="fa-solid fa-user-plus"></i>
-        <span>Add</span>
+        <span>Add Friend</span>
       </button>
-      <button class="nav-item" id="nav-dm" onclick="openPanel('dm')">
+      <button type="button" class="home-nav-btn" onclick="openHomeDrawer('dm')">
         <i class="fa-solid fa-comment-dots"></i>
         <span>DM</span>
       </button>
     </nav>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'party_hub_state_v1';
+  <!-- ================= WATCH PARTY VIEW ================= -->
+  <div id="watchPartyView">
+    <div class="app-container">
+      <!-- Top Header -->
+      <div class="header">
+        <button class="back-btn" onclick="exitWatchParty()" title="Back to Home"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="title-area">
+          <div class="title-row">
+            <i class="fa-solid fa-clapperboard"></i>
+            <span>Watch Party</span>
+          </div>
+          <div class="room-id">
+            Room ID: <strong id="roomIdText">dost123</strong>
+            <i class="fa-regular fa-copy" onclick="copyRoomId()" title="Copy Room ID"></i>
+          </div>
+        </div>
+        <div class="online-status">
+          <span class="green-dot"></span>
+          <span id="onlineCount">1 Online</span>
+          <i class="fa-solid fa-user-group"></i>
+        </div>
+      </div>
 
-    const defaultState = {
-      coins: 540,
-      name: 'Aarav Sharma',
-      dp: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop',
-      partyStatus: 'No video loaded yet.',
-      friends: ['Rohan', 'Priya'],
-      messages: ['Rohan: Kab chalega watch party?']
+      <!-- Video Player Section -->
+      <div class="video-wrapper" id="videoWrapper">
+        <div class="upload-status-pill" id="uploadStatusPill">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span id="uploadStatusText">Uploading...</span>
+        </div>
+
+        <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()" title="Fullscreen"></i>
+
+        <video id="partyVideo" playsinline poster="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80">
+          <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+        </video>
+
+        <iframe
+          id="ytPlayer"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          title="YouTube Watch Party Player"
+        ></iframe>
+
+        <button class="center-play-btn" id="centerPlayBtn" onclick="togglePlay()">
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <div class="video-controls-overlay">
+          <i class="fa-solid fa-play" id="smallPlayIcon" onclick="togglePlay()"></i>
+          <span class="time-text" id="timeDisplay">00:00 / 00:00</span>
+          <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" step="0.1" />
+          <i class="fa-solid fa-volume-high" id="volIcon" onclick="toggleVideoMute()"></i>
+          <i class="fa-solid fa-expand" onclick="toggleFullscreen()"></i>
+        </div>
+      </div>
+
+      <!-- Quick YouTube Presets Strip -->
+      <div class="yt-presets-bar" id="ytPresetsBar">
+        <span class="yt-badge-label"><i class="fa-brands fa-youtube"></i> Quick YT:</span>
+        <button type="button" class="preset-chip" data-yt-id="aqz-KE-bpKQ" onclick="selectYouTubePreset(this, 'aqz-KE-bpKQ', 'Big Buck Bunny 4K')">
+          Big Buck Bunny
+        </button>
+        <button type="button" class="preset-chip" data-yt-id="YE7VzlLtp-4" onclick="selectYouTubePreset(this, 'YE7VzlLtp-4', 'Elephant Dream')">
+          Elephant Dream
+        </button>
+        <button type="button" class="preset-chip" data-yt-id="ScMzIvxBSi4" onclick="selectYouTubePreset(this, 'ScMzIvxBSi4', 'Test Trailer')">
+          Test Trailer
+        </button>
+        <button type="button" class="preset-chip active" id="mp4PresetChip" onclick="switchToMp4Stream()">
+          MP4 Default
+        </button>
+      </div>
+
+      <!-- Add Video & Online Members Grid -->
+      <div class="members-section">
+        <div class="video-actions-col">
+          <button class="add-video-btn" type="button" onclick="openModal()">
+            <i class="fa-solid fa-link"></i> Add Link
+          </button>
+          <button class="gallery-btn" type="button" onclick="openGalleryPicker()">
+            <i class="fa-solid fa-photo-film"></i> Gallery
+          </button>
+        </div>
+        <input
+          type="file"
+          id="galleryVideoInput"
+          accept="video/*"
+          style="display: none;"
+          onchange="handleGalleryVideoSelect(event)"
+        />
+        <div class="divider-line"></div>
+        <div class="avatars-grid" id="avatarsGrid"></div>
+      </div>
+
+      <!-- Live Chat Section -->
+      <div class="chat-box">
+        <div class="chat-header">
+          <div class="chat-title">
+            <i class="fa-solid fa-comment-dots" style="color:#a855f7;"></i> Live Chat
+          </div>
+          <button class="clear-btn" onclick="clearChat()">
+            <i class="fa-regular fa-trash-can"></i> Clear
+          </button>
+        </div>
+
+        <div class="messages-list" id="messagesList"></div>
+
+        <div class="emoji-bar" id="emojiBar">
+          <button class="emoji-btn" type="button" onclick="insertEmoji('😀')">😀</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('😂')">😂</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('🔥')">🔥</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('🎬')">🎬</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('👍')">👍</button>
+          <button class="emoji-btn" type="button" onclick="insertEmoji('❤️')">❤️</button>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="input-wrapper">
+            <i class="fa-regular fa-face-smile" onclick="toggleEmojiBar()" title="Emojis"></i>
+            <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="handleEnter(event)" />
+          </div>
+          <button class="send-btn" onclick="sendMessage()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <div class="bottom-controls">
+        <div class="control-item" onclick="toggleMic(this)">
+          <div class="circle-btn" id="micBtn"><i class="fa-solid fa-microphone"></i></div>
+          <span class="control-label">Mic</span>
+        </div>
+        <div class="control-item" onclick="toggleMuteAll(this)">
+          <div class="circle-btn muted" id="muteAllBtn"><i class="fa-solid fa-microphone-slash"></i></div>
+          <span class="control-label" id="muteAllLabel">Unmute All</span>
+        </div>
+        <div class="control-item" onclick="syncSeek()">
+          <div class="circle-btn"><i class="fa-solid fa-rotate"></i></div>
+          <span class="control-label">Sync</span>
+        </div>
+        <div class="control-item" onclick="togglePlay()">
+          <div class="circle-btn"><i class="fa-solid fa-play" id="bottomPauseIcon"></i></div>
+          <span class="control-label" id="bottomPauseLabel">Play</span>
+        </div>
+        <div class="control-item" onclick="leaveRoom()">
+          <div class="circle-btn leave"><i class="fa-solid fa-phone-slash"></i></div>
+          <span class="control-label">Leave</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Video Link Modal -->
+  <div class="modal" id="videoModal">
+    <div class="modal-content">
+      <h4>Add Video from Gallery or Link</h4>
+      <button type="button" class="modal-gallery-btn" onclick="openGalleryPicker()">
+        <i class="fa-solid fa-photo-film"></i> Choose Video from Gallery
+      </button>
+      <small>Or paste YouTube link (watch?v=..., youtu.be/...) / direct .mp4 URL:</small>
+      <input type="text" id="videoUrlInput" placeholder="https://youtu.be/aqz-KE-bpKQ or video.mp4" />
+      <div class="modal-actions">
+        <button style="background:#334155; color:#fff;" onclick="closeModal()">Cancel</button>
+        <button style="background:#7c3aed; color:#fff;" onclick="loadVideoUrl()">Load Video</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue,
+      push,
+      onChildAdded,
+      onDisconnect,
+      remove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytesResumable,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAk280-D-y7IuRltK2j7hWlhGnCaSCFLXY",
+      authDomain: "watch-party-f30a3.firebaseapp.com",
+      databaseURL:
+        "https://watch-party-f30a3-default-rtdb.firebaseio.com",
+      projectId: "watch-party-f30a3",
+      storageBucket:
+        "watch-party-f30a3.firebasestorage.app",
+      messagingSenderId: "694842881570",
+      appId:
+        "1:694842881570:web:1ff85754e84ba7f0397c7b"
     };
 
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return {
-          ...defaultState,
-          ...(saved || {}),
-          friends: Array.isArray(saved?.friends) && saved.friends.length ? saved.friends : [...defaultState.friends],
-          messages: Array.isArray(saved?.messages) && saved.messages.length ? saved.messages : [...defaultState.messages]
-        };
-      } catch {
-        return { ...defaultState, friends: [...defaultState.friends], messages: [...defaultState.messages] };
-      }
+    const DEFAULT_MP4_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
+    const DEFAULT_AVATAR = "https://i.pravatar.cc/100?img=11";
+    const MAX_GALLERY_SIZE_MB = 100;
+    const AVATAR_POOL = [
+      "https://i.pravatar.cc/100?img=11",
+      "https://i.pravatar.cc/100?img=12",
+      "https://i.pravatar.cc/100?img=13",
+      "https://i.pravatar.cc/100?img=14",
+      "https://i.pravatar.cc/100?img=15",
+      "https://i.pravatar.cc/100?img=33",
+      "https://i.pravatar.cc/100?img=51",
+      "https://i.pravatar.cc/100?img=52",
+      "https://i.pravatar.cc/100?img=53",
+      "https://i.pravatar.cc/100?img=59"
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const storage = getStorage(app);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = (urlParams.get("room") || document.getElementById("roomIdText").textContent || "dost123").trim();
+    document.getElementById("roomIdText").textContent = roomId;
+
+    const sessionId =
+      sessionStorage.getItem("wp_session_id") ||
+      (`user_${Math.random().toString(36).slice(2, 9)}`);
+    sessionStorage.setItem("wp_session_id", sessionId);
+
+    let myName =
+      (urlParams.get("name") || "").trim() ||
+      sessionStorage.getItem("wp_user_name") ||
+      `Guest_${sessionId.slice(-4)}`;
+    sessionStorage.setItem("wp_user_name", myName);
+
+    let myAvatar =
+      sessionStorage.getItem("wp_user_avatar") ||
+      AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
+    sessionStorage.setItem("wp_user_avatar", myAvatar);
+
+    // Home UI state & helpers
+    const homeView = document.getElementById("homeView");
+    const watchPartyView = document.getElementById("watchPartyView");
+    const homeDpImg = document.getElementById("homeDpImg");
+    const homeChipAvatar = document.getElementById("homeChipAvatar");
+    const homeUserNameText = document.getElementById("homeUserNameText");
+    const homeDpInput = document.getElementById("homeDpInput");
+
+    let homeCoins = Number(localStorage.getItem("wp_home_coins") || "540");
+    let homeFriends = JSON.parse(localStorage.getItem("wp_home_friends") || '["Rohan", "Priya"]');
+    let homeDms = JSON.parse(localStorage.getItem("wp_home_dms") || '["Rohan: Kab chalega watch party?"]');
+
+    function syncHomeProfileUI() {
+      homeDpImg.src = myAvatar;
+      homeChipAvatar.src = myAvatar;
+      homeUserNameText.textContent = myName;
+      document.getElementById("homeCoinCount").textContent = homeCoins;
     }
 
-    const state = loadState();
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        showToast('Storage limit reached, changes active for session');
-      }
-    }
-
-    let toastTimer;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-
-    function renderAll() {
-      document.getElementById('coinCount').textContent = state.coins;
-      document.getElementById('profileNameText').textContent = state.name;
-      document.getElementById('topCornerDp').src = state.dp;
-      document.getElementById('partyStatusMsg').textContent = state.partyStatus;
-      document.getElementById('friendStatusMsg').textContent = 'Friends added: ' + state.friends.join(', ');
-
-      const dmLog = document.getElementById('dmLog');
-      dmLog.innerHTML = '';
-      state.messages.forEach((m) => {
-        const line = document.createElement('div');
-        line.textContent = m;
-        dmLog.appendChild(line);
+    function renderHomeFriends() {
+      const box = document.getElementById("homeFriendsList");
+      box.innerHTML = "";
+      homeFriends.forEach(f => {
+        const chip = document.createElement("span");
+        chip.className = "friend-chip";
+        chip.textContent = f;
+        box.appendChild(chip);
       });
-      dmLog.scrollTop = dmLog.scrollHeight;
     }
 
-    function openPanel(name) {
-      document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
-      const target = document.getElementById('panel-' + name);
-      if (target) target.classList.add('active');
-
-      document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
-      const navBtn = document.getElementById('nav-' + name);
-      if (navBtn) navBtn.classList.add('active');
+    function renderHomeDms() {
+      const log = document.getElementById("homeDmLog");
+      log.innerHTML = "";
+      homeDms.forEach(line => {
+        const row = document.createElement("div");
+        row.textContent = line;
+        log.appendChild(row);
+      });
+      log.scrollTop = log.scrollHeight;
     }
 
-    // Top-left DP change handler (uploads image & previews/saves)
-    const dpFileInput = document.getElementById('dpFileInput');
-    document.getElementById('topCornerDp').addEventListener('click', () => {
-      dpFileInput.click();
-    });
+    syncHomeProfileUI();
+    renderHomeFriends();
+    renderHomeDms();
 
-    dpFileInput.addEventListener('change', (e) => {
+    const stateRef = ref(db, `watchRooms/${roomId}/state`);
+    const chatRef = ref(db, `watchRooms/${roomId}/chat`);
+    const presenceRef = ref(db, `watchRooms/${roomId}/presence`);
+    const myPresenceRef = ref(db, `watchRooms/${roomId}/presence/${sessionId}`);
+
+    function registerPresence() {
+      onDisconnect(myPresenceRef).remove().catch(() => {});
+      set(myPresenceRef, {
+        name: myName,
+        avatar: myAvatar,
+        joinedAt: Date.now(),
+        updatedAt: serverTimestamp()
+      }).catch(err => console.error("Presence set error:", err));
+    }
+
+    function enterWatchParty() {
+      homeView.classList.add("hidden");
+      watchPartyView.classList.add("active");
+      registerPresence();
+    }
+
+    function exitWatchParty() {
+      watchPartyView.classList.remove("active");
+      homeView.classList.remove("hidden");
+    }
+
+    function triggerDpChange() {
+      homeDpInput.click();
+    }
+
+    homeDpInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        state.dp = reader.result;
-        document.getElementById('topCornerDp').src = state.dp;
-        saveState();
-        showToast('DP update ho gayi!');
+        myAvatar = reader.result;
+        sessionStorage.setItem("wp_user_avatar", myAvatar);
+        syncHomeProfileUI();
+        if (watchPartyView.classList.contains("active")) {
+          registerPresence();
+        }
       };
       reader.readAsDataURL(file);
-      e.target.value = '';
+      e.target.value = "";
     });
 
-    // Coins +10
-    document.getElementById('addCoinBtn').addEventListener('click', () => {
-      state.coins = Number(state.coins) + 10;
-      document.getElementById('coinCount').textContent = state.coins;
-      saveState();
-      showToast('+10 Coins added');
-    });
-
-    // Name edit
-    document.getElementById('editNameChip').addEventListener('click', () => {
-      const next = prompt('Apna naam likhein:', state.name);
+    function editHomeName() {
+      const next = prompt("Enter your name:", myName);
       if (next && next.trim()) {
-        state.name = next.trim();
-        document.getElementById('profileNameText').textContent = state.name;
-        saveState();
-        showToast('Naam save ho gaya!');
-      }
-    });
-
-    // Watch Party load
-    function setPartyStatus() {
-      const input = document.getElementById('partyLinkInput');
-      const val = input.value.trim();
-      state.partyStatus = val ? 'Loaded: ' + val : 'Koi link ya code daalein.';
-      document.getElementById('partyStatusMsg').textContent = state.partyStatus;
-      saveState();
-      if (val) {
-        input.value = '';
-        showToast('Video/Room load ho gaya');
+        myName = next.trim();
+        sessionStorage.setItem("wp_user_name", myName);
+        syncHomeProfileUI();
+        if (watchPartyView.classList.contains("active")) {
+          registerPresence();
+        }
       }
     }
 
-    // Add Friend with duplicate check
-    function addFriendDemo() {
-      const input = document.getElementById('friendIdInput');
-      const val = input.value.trim();
-      if (!val) {
-        showToast('Friend ID daalein');
-        return;
-      }
-      const alreadyExists = state.friends.some((f) => f.toLowerCase() === val.toLowerCase());
-      if (alreadyExists) {
-        showToast(val + ' pehle se list mein hai');
-        return;
-      }
-      state.friends.push(val);
-      document.getElementById('friendStatusMsg').textContent = 'Friends added: ' + state.friends.join(', ');
-      input.value = '';
-      saveState();
-      showToast(val + ' friend list mein add ho gaya');
+    function addHomeCoins() {
+      homeCoins += 10;
+      localStorage.setItem("wp_home_coins", String(homeCoins));
+      document.getElementById("homeCoinCount").textContent = homeCoins;
     }
 
-    // Direct Message
-    function sendDmDemo() {
-      const input = document.getElementById('dmInput');
+    function openHomeDrawer(type) {
+      document.querySelectorAll(".home-drawer").forEach(d => d.classList.remove("open"));
+      const target = document.getElementById(`drawer-${type}`);
+      if (target) {
+        target.classList.add("open");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function closeHomeDrawers() {
+      document.querySelectorAll(".home-drawer").forEach(d => d.classList.remove("open"));
+    }
+
+    function addHomeFriend() {
+      const input = document.getElementById("homeFriendInput");
       const val = input.value.trim();
       if (!val) return;
-      const lineText = 'You: ' + val;
-      state.messages.push(lineText);
-      const log = document.getElementById('dmLog');
-      const line = document.createElement('div');
-      line.textContent = lineText;
-      log.appendChild(line);
-      log.scrollTop = log.scrollHeight;
-      input.value = '';
-      saveState();
+      if (!homeFriends.some(f => f.toLowerCase() === val.toLowerCase())) {
+        homeFriends.push(val);
+        localStorage.setItem("wp_home_friends", JSON.stringify(homeFriends));
+        renderHomeFriends();
+      }
+      input.value = "";
     }
 
-    // Enter key support for inputs
-    document.getElementById('partyLinkInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') setPartyStatus();
-    });
-    document.getElementById('friendIdInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') addFriendDemo();
-    });
-    document.getElementById('dmInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') sendDmDemo();
+    function handleHomeFriendEnter(e) {
+      if (e.key === "Enter") addHomeFriend();
+    }
+
+    function sendHomeDm() {
+      const toInput = document.getElementById("homeDmToInput");
+      const msgInput = document.getElementById("homeDmMsgInput");
+      const text = msgInput.value.trim();
+      if (!text) return;
+      const recipient = toInput.value.trim();
+      const formatted = recipient ? `You -> ${recipient}: ${text}` : `You: ${text}`;
+      homeDms.push(formatted);
+      localStorage.setItem("wp_home_dms", JSON.stringify(homeDms));
+      renderHomeDms();
+      msgInput.value = "";
+    }
+
+    function handleHomeDmEnter(e) {
+      if (e.key === "Enter") sendHomeDm();
+    }
+
+    const avatarsGrid = document.getElementById("avatarsGrid");
+    const onlineCountEl = document.getElementById("onlineCount");
+    const uploadStatusPill = document.getElementById("uploadStatusPill");
+    const uploadStatusText = document.getElementById("uploadStatusText");
+
+    function setUploadStatus(text, show = true) {
+      uploadStatusText.textContent = text;
+      uploadStatusPill.classList.toggle("show", show);
+    }
+
+    function renderPresenceList(presenceData) {
+      const entries = presenceData ? Object.entries(presenceData) : [];
+      entries.sort((a, b) => (a[1]?.joinedAt || 0) - (b[1]?.joinedAt || 0));
+
+      const count = entries.length;
+      onlineCountEl.textContent = `${count} Online`;
+
+      avatarsGrid.innerHTML = "";
+      if (count === 0) {
+        return;
+      }
+
+      entries.forEach(([id, member]) => {
+        const displayName = id === sessionId ? `${member.name || "You"} (You)` : (member.name || "Friend");
+        const shortName = id === sessionId ? (member.name || "You") : (member.name || "Friend");
+        const card = document.createElement("div");
+        card.className = "user-card";
+        card.title = displayName;
+
+        const ring = document.createElement("div");
+        ring.className = "avatar-ring";
+
+        const img = document.createElement("img");
+        img.src = member.avatar || DEFAULT_AVATAR;
+        img.alt = displayName;
+
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "user-name";
+        nameSpan.textContent = shortName;
+
+        ring.append(img, badge);
+        card.append(ring, nameSpan);
+        avatarsGrid.appendChild(card);
+      });
+    }
+
+    onValue(presenceRef, snapshot => {
+      renderPresenceList(snapshot.val());
     });
 
-    renderAll();
+    const video = document.getElementById("partyVideo");
+    const ytPlayer = document.getElementById("ytPlayer");
+    const videoWrapper = document.getElementById("videoWrapper");
+    const centerPlayBtn = document.getElementById("centerPlayBtn");
+    const smallPlayIcon = document.getElementById("smallPlayIcon");
+    const bottomPauseIcon = document.getElementById("bottomPauseIcon");
+    const bottomPauseLabel = document.getElementById("bottomPauseLabel");
+    const seekBar = document.getElementById("seekBar");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const galleryVideoInput = document.getElementById("galleryVideoInput");
+
+    let activeSource = "mp4"; // "mp4" | "youtube"
+    let currentMediaUrl = DEFAULT_MP4_URL;
+    let currentYouTubeId = "";
+    let currentObjectUrl = null;
+    let ytIsPlaying = false;
+    let applyingRemote = false;
+    let lastCommandAt = 0;
+
+    function revokeGalleryUrl() {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+    }
+
+    function setActivePresetChip(ytId = null) {
+      document.querySelectorAll(".preset-chip").forEach(chip => {
+        if (ytId) {
+          chip.classList.toggle("active", chip.dataset.ytId === ytId);
+        } else {
+          chip.classList.toggle("active", chip.id === "mp4PresetChip");
+        }
+      });
+    }
+
+    function extractYouTubeId(input) {
+      const trimmed = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+        return trimmed;
+      }
+      const patterns = [
+        /(?:youtube\.com\/watch\?.*v=)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const match = trimmed.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function sendYouTubeCommand(func, args = []) {
+      if (!ytPlayer.contentWindow) return;
+      ytPlayer.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*"
+      );
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function syncPlayUI(isPlaying) {
+      if (activeSource === "youtube") {
+        centerPlayBtn.style.display = "none";
+      } else {
+        centerPlayBtn.style.display = isPlaying ? "none" : "flex";
+      }
+      smallPlayIcon.className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+      bottomPauseIcon.className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+      bottomPauseLabel.textContent = isPlaying ? "Pause" : "Play";
+    }
+
+    function publishState(action, time = video.currentTime || 0, overrideSource = null, overrideUrl = null, overrideYtId = null) {
+      const sourceToPublish = overrideSource || activeSource;
+      const urlToPublish = overrideUrl !== null ? overrideUrl : currentMediaUrl;
+
+      if (!urlToPublish || urlToPublish.startsWith("blob:")) return;
+
+      const payload = {
+        action,
+        source: sourceToPublish,
+        url: urlToPublish,
+        ytId: overrideYtId !== null ? overrideYtId : currentYouTubeId,
+        time: Number.isFinite(time) ? time : 0,
+        commandAt: Date.now(),
+        updatedAt: serverTimestamp()
+      };
+
+      lastCommandAt = payload.commandAt;
+      set(stateRef, payload).catch(err => console.error("Firebase state sync error:", err));
+    }
+
+    function applyYouTubeSource(ytId, autoplay = true) {
+      revokeGalleryUrl();
+      activeSource = "youtube";
+      currentYouTubeId = ytId;
+      currentMediaUrl = `https://www.youtube.com/watch?v=${ytId}`;
+      ytIsPlaying = autoplay;
+      video.pause();
+      videoWrapper.classList.add("yt-active");
+      centerPlayBtn.style.display = "none";
+      setActivePresetChip(ytId);
+
+      const origin = window.location.origin && window.location.origin !== "null"
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+      const autoplayParam = autoplay ? "1" : "0";
+      ytPlayer.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=${autoplayParam}&rel=0${origin}`;
+      syncPlayUI(autoplay);
+    }
+
+    function applyMp4Source(customUrl = null, autoplay = false, startTime = 0, keepLocalUrl = false) {
+      if (!keepLocalUrl) {
+        revokeGalleryUrl();
+      }
+      const targetUrl = customUrl || DEFAULT_MP4_URL;
+      activeSource = "mp4";
+      currentYouTubeId = "";
+      currentMediaUrl = targetUrl;
+      ytIsPlaying = false;
+      ytPlayer.src = "";
+      videoWrapper.classList.remove("yt-active");
+      setActivePresetChip(null);
+
+      if (video.src !== targetUrl) {
+        video.src = targetUrl;
+        video.load();
+      }
+
+      const applyTimeAndPlay = () => {
+        if (Number.isFinite(startTime) && startTime > 0) {
+          video.currentTime = startTime;
+        }
+        if (autoplay) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      };
+
+      if (video.readyState >= 1) {
+        applyTimeAndPlay();
+      } else {
+        video.addEventListener("loadedmetadata", applyTimeAndPlay, { once: true });
+      }
+    }
+
+    function applyRemoteState(state) {
+      if (!state || !state.commandAt || state.commandAt <= lastCommandAt) {
+        return;
+      }
+
+      lastCommandAt = state.commandAt;
+      applyingRemote = true;
+
+      const releaseLock = () => {
+        setTimeout(() => {
+          applyingRemote = false;
+        }, 200);
+      };
+
+      const shouldPlay = state.action === "play";
+      const targetTime = Number(state.time) || 0;
+
+      if (state.source === "youtube" && state.ytId) {
+        const isSameYt = activeSource === "youtube" && currentYouTubeId === state.ytId && ytPlayer.src;
+        if (!isSameYt) {
+          applyYouTubeSource(state.ytId, shouldPlay);
+        } else {
+          ytIsPlaying = shouldPlay;
+          syncPlayUI(shouldPlay);
+          if (targetTime > 0) {
+            sendYouTubeCommand("seekTo", [targetTime, true]);
+          }
+          sendYouTubeCommand(shouldPlay ? "playVideo" : "pauseVideo");
+        }
+        releaseLock();
+        return;
+      }
+
+      const targetUrl = state.url || DEFAULT_MP4_URL;
+      if (targetUrl.startsWith("blob:")) {
+        releaseLock();
+        return;
+      }
+
+      const isSameMp4 = activeSource === "mp4" && currentMediaUrl === targetUrl;
+
+      if (!isSameMp4) {
+        applyMp4Source(targetUrl, shouldPlay, targetTime, false);
+        releaseLock();
+        return;
+      }
+
+      if (Number.isFinite(targetTime)) {
+        video.currentTime = targetTime;
+      }
+
+      if (shouldPlay) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      releaseLock();
+    }
+
+    function togglePlay() {
+      if (activeSource === "youtube") {
+        if (ytIsPlaying) {
+          sendYouTubeCommand("pauseVideo");
+          ytIsPlaying = false;
+          syncPlayUI(false);
+          publishState("pause", 0);
+        } else {
+          sendYouTubeCommand("playVideo");
+          ytIsPlaying = true;
+          syncPlayUI(true);
+          publishState("play", 0);
+        }
+        return;
+      }
+
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    }
+
+    video.addEventListener("play", () => {
+      syncPlayUI(true);
+      if (!applyingRemote) {
+        publishState("play", video.currentTime || 0);
+      }
+    });
+
+    video.addEventListener("pause", () => {
+      syncPlayUI(false);
+      if (!applyingRemote) {
+        publishState("pause", video.currentTime || 0);
+      }
+    });
+
+    video.addEventListener("seeked", () => {
+      if (!applyingRemote) {
+        publishState(video.paused ? "pause" : "play", video.currentTime || 0);
+      }
+    });
+
+    video.addEventListener("loadedmetadata", () => {
+      timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    });
+
+    video.addEventListener("timeupdate", () => {
+      if (video.duration) {
+        seekBar.value = (video.currentTime / video.duration) * 100;
+        timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+      }
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (activeSource !== "youtube" && video.duration) {
+        video.currentTime = (seekBar.value / 100) * video.duration;
+      }
+    });
+
+    function toggleVideoMute() {
+      video.muted = !video.muted;
+      document.getElementById("volIcon").className = video.muted
+        ? "fa-solid fa-volume-xmark"
+        : "fa-solid fa-volume-high";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement && videoWrapper.requestFullscreen) {
+        videoWrapper.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Chat Functions
+    function appendMessage(author, timeStr, text, avatarUrl = DEFAULT_AVATAR) {
+      const msgList = document.getElementById("messagesList");
+      const row = document.createElement("div");
+      row.className = "msg-row";
+
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = author;
+
+      const content = document.createElement("div");
+      content.className = "msg-content";
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = `${author} • `;
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = timeStr;
+      meta.appendChild(timeSpan);
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+
+      content.append(meta, bubble);
+      row.append(img, content);
+      msgList.appendChild(row);
+      msgList.scrollTop = msgList.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      push(chatRef, {
+        author: myName,
+        time: now,
+        text,
+        avatar: myAvatar,
+        createdAt: Date.now()
+      }).catch(err => {
+        console.error("Chat send error:", err);
+        appendMessage(myName, now, text, myAvatar);
+      });
+
+      input.value = "";
+      document.getElementById("emojiBar").classList.remove("open");
+    }
+
+    function handleEnter(e) {
+      if (e.key === "Enter") sendMessage();
+    }
+
+    function clearChat() {
+      remove(chatRef).catch(() => {});
+      document.getElementById("messagesList").innerHTML = "";
+    }
+
+    function toggleEmojiBar() {
+      document.getElementById("emojiBar").classList.toggle("open");
+    }
+
+    function insertEmoji(emoji) {
+      const input = document.getElementById("chatInput");
+      input.value += emoji;
+      input.focus();
+    }
+
+    function playYouTubeById(ytId, labelText = "") {
+      applyYouTubeSource(ytId, true);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const labelSuffix = labelText ? ` — ${labelText}` : "";
+      appendMessage("System", now, `Loaded YouTube video (${ytId})${labelSuffix}`, DEFAULT_AVATAR);
+      publishState("play", 0, "youtube", `https://www.youtube.com/watch?v=${ytId}`, ytId);
+    }
+
+    function selectYouTubePreset(el, ytId, labelText) {
+      playYouTubeById(ytId, labelText);
+    }
+
+    function switchToMp4Stream(customUrl = null) {
+      const targetUrl = customUrl || DEFAULT_MP4_URL;
+      applyMp4Source(targetUrl, true, 0);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendMessage("System", now, customUrl ? "Loaded custom video stream" : "Switched to default MP4 video", DEFAULT_AVATAR);
+      publishState("play", 0, "mp4", targetUrl, "");
+    }
+
+    function openGalleryPicker() {
+      galleryVideoInput.click();
+    }
+
+    function handleGalleryVideoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      galleryVideoInput.value = "";
+      if (!file) return;
+
+      const sizeMb = file.size / (1024 * 1024);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      if (sizeMb > MAX_GALLERY_SIZE_MB) {
+        appendMessage(
+          "System",
+          now,
+          `Video ${sizeMb.toFixed(1)} MB ka hai (${MAX_GALLERY_SIZE_MB} MB limit). Chhota video chunein.`,
+          DEFAULT_AVATAR
+        );
+        return;
+      }
+
+      closeModal();
+
+      revokeGalleryUrl();
+      const localPreviewUrl = URL.createObjectURL(file);
+      currentObjectUrl = localPreviewUrl;
+      applyMp4Source(localPreviewUrl, true, 0, true);
+      setUploadStatus("Uploading 0%...", true);
+      appendMessage("System", now, `Uploading "${file.name}" for dost...`, DEFAULT_AVATAR);
+
+      const safeFileName = (file.name || "gallery_video.mp4").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const fileRef = storageRef(storage, `watchRooms/${roomId}/gallery/${Date.now()}_${safeFileName}`);
+      const uploadTask = uploadBytesResumable(fileRef, file, {
+        contentType: file.type || "video/mp4"
+      });
+
+      uploadTask.on(
+        "state_changed",
+        snapshot => {
+          const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+          setUploadStatus(`Uploading ${pct}%...`, true);
+        },
+        err => {
+          console.error("Firebase Storage upload error:", err);
+          setUploadStatus("Upload failed (Storage rules check karein)", true);
+          setTimeout(() => setUploadStatus("", false), 4000);
+          appendMessage(
+            "System",
+            now,
+            "Gallery upload fail hua. Firebase Storage rules mein read/write allow check karein.",
+            DEFAULT_AVATAR
+          );
+        },
+        async () => {
+          try {
+            const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
+            setUploadStatus("Shared with dost!", true);
+            setTimeout(() => setUploadStatus("", false), 2500);
+
+            const currentTime = video.currentTime || 0;
+            const shouldPlay = !video.paused;
+
+            currentMediaUrl = downloadUrl;
+            activeSource = "mp4";
+            publishState(shouldPlay ? "play" : "pause", currentTime, "mp4", downloadUrl, "");
+
+            const doneTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            appendMessage("System", doneTime, `Gallery video dost ke saath share ho gaya: ${file.name}`, DEFAULT_AVATAR);
+          } catch (urlErr) {
+            console.error("Download URL error:", urlErr);
+            setUploadStatus("Link generation failed", true);
+            setTimeout(() => setUploadStatus("", false), 3000);
+          }
+        }
+      );
+    }
+
+    function openModal() { document.getElementById("videoModal").style.display = "flex"; }
+    function closeModal() { document.getElementById("videoModal").style.display = "none"; }
+
+    function loadVideoUrl() {
+      const url = document.getElementById("videoUrlInput").value.trim();
+      if (!url) {
+        closeModal();
+        return;
+      }
+
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        playYouTubeById(ytId);
+      } else {
+        switchToMp4Stream(url);
+      }
+
+      document.getElementById("videoUrlInput").value = "";
+      closeModal();
+    }
+
+    function copyRoomId() {
+      const idText = document.getElementById("roomIdText").textContent;
+      navigator.clipboard?.writeText(idText).catch(() => {});
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendMessage("System", now, `Copied Room ID "${idText}" to clipboard`, DEFAULT_AVATAR);
+    }
+
+    function toggleMic(el) {
+      const btn = el.querySelector(".circle-btn");
+      const icon = btn.querySelector("i");
+      const isMuted = btn.classList.toggle("muted");
+      icon.className = isMuted ? "fa-solid fa-microphone-slash" : "fa-solid fa-microphone";
+    }
+
+    let allMuted = true;
+    function toggleMuteAll(el) {
+      allMuted = !allMuted;
+      const btn = el.querySelector(".circle-btn");
+      const icon = btn.querySelector("i");
+      const label = document.getElementById("muteAllLabel");
+      btn.classList.toggle("muted", allMuted);
+      icon.className = allMuted ? "fa-solid fa-microphone-slash" : "fa-solid fa-microphone";
+      label.textContent = allMuted ? "Unmute All" : "Mute All";
+    }
+
+    function syncSeek() {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (activeSource === "youtube") {
+        appendMessage("System", now, `Synced YouTube video (${currentYouTubeId})`, DEFAULT_AVATAR);
+        publishState(ytIsPlaying ? "play" : "pause", 0);
+      } else {
+        appendMessage("System", now, `Synced playback to ${formatTime(video.currentTime)}`, DEFAULT_AVATAR);
+        publishState(video.paused ? "pause" : "play", video.currentTime || 0);
+      }
+    }
+
+    async function leaveRoom() {
+      if (confirm("Are you sure you want to leave the Watch Party?")) {
+        try {
+          await remove(myPresenceRef);
+        } catch {}
+        revokeGalleryUrl();
+        exitWatchParty();
+      }
+    }
+
+    onValue(stateRef, snapshot => {
+      const remoteState = snapshot.val();
+      if (remoteState) {
+        applyRemoteState(remoteState);
+      }
+    });
+
+    onChildAdded(chatRef, snapshot => {
+      const msg = snapshot.val();
+      if (msg && msg.text) {
+        appendMessage(
+          msg.author || "Friend",
+          msg.time || "",
+          msg.text,
+          msg.avatar || DEFAULT_AVATAR
+        );
+      }
+    });
+
+    Object.assign(window, {
+      enterWatchParty,
+      exitWatchParty,
+      triggerDpChange,
+      editHomeName,
+      addHomeCoins,
+      openHomeDrawer,
+      closeHomeDrawers,
+      addHomeFriend,
+      handleHomeFriendEnter,
+      sendHomeDm,
+      handleHomeDmEnter,
+      copyRoomId,
+      togglePlay,
+      toggleVideoMute,
+      toggleFullscreen,
+      selectYouTubePreset,
+      switchToMp4Stream,
+      openModal,
+      closeModal,
+      loadVideoUrl,
+      openGalleryPicker,
+      handleGalleryVideoSelect,
+      clearChat,
+      toggleEmojiBar,
+      insertEmoji,
+      sendMessage,
+      handleEnter,
+      toggleMic,
+      toggleMuteAll,
+      syncSeek,
+      leaveRoom
+    });
   </script>
 </body>
 </html>
