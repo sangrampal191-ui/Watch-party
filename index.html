@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Watch Party</title>
-  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
     * {
@@ -129,6 +128,19 @@
       border: none;
     }
 
+    .video-wrapper iframe {
+      display: none;
+    }
+
+    .video-wrapper.yt-active video,
+    .video-wrapper.yt-active .video-controls-overlay {
+      display: none;
+    }
+
+    .video-wrapper.yt-active iframe {
+      display: block;
+    }
+
     .top-expand {
       position: absolute;
       top: 10px;
@@ -136,8 +148,11 @@
       color: #fff;
       font-size: 16px;
       cursor: pointer;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-      z-index: 2;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      z-index: 3;
+      background: rgba(15, 10, 35, 0.6);
+      padding: 6px;
+      border-radius: 8px;
     }
 
     .center-play-btn {
@@ -274,6 +289,7 @@
 
     /* Live Chat Box */
     .chat-box {
+      position: relative;
       background: rgba(23, 14, 52, 0.75);
       border: 1.5px solid #7c3aed;
       border-radius: 16px;
@@ -359,6 +375,7 @@
       font-size: 13px;
       color: #f8fafc;
       width: fit-content;
+      word-break: break-word;
     }
 
     .chat-input-area {
@@ -391,6 +408,28 @@
       color: #fff;
       width: 100%;
       font-size: 13px;
+    }
+
+    .emoji-bar {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      background: rgba(15, 10, 35, 0.95);
+      border: 1px solid #7c3aed;
+      border-radius: 10px;
+    }
+
+    .emoji-bar.open {
+      display: flex;
+    }
+
+    .emoji-btn {
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 4px;
     }
 
     .send-btn {
@@ -479,6 +518,12 @@
       gap: 12px;
     }
 
+    .modal-content small {
+      color: #cbd5e1;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
     .modal-content input {
       padding: 10px;
       border-radius: 10px;
@@ -527,13 +572,19 @@
     </div>
 
     <!-- Video Player Section -->
-    <div class="video-wrapper">
-      <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()"></i>
-      
-      <!-- Default Thumbnail/Video -->
+    <div class="video-wrapper" id="videoWrapper">
+      <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()" title="Fullscreen"></i>
+
       <video id="partyVideo" poster="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=800&q=80">
         <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
       </video>
+
+      <iframe
+        id="ytPlayer"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        title="YouTube Watch Party Player"
+      ></iframe>
 
       <button class="center-play-btn" id="centerPlayBtn" onclick="togglePlay()">
         <i class="fa-solid fa-play"></i>
@@ -541,8 +592,8 @@
 
       <div class="video-controls-overlay">
         <i class="fa-solid fa-play" id="smallPlayIcon" onclick="togglePlay()"></i>
-        <span class="time-text" id="timeDisplay">00:00 / 02:18:45</span>
-        <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" />
+        <span class="time-text" id="timeDisplay">00:00 / 00:00</span>
+        <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" step="0.1" />
         <i class="fa-solid fa-volume-high" id="volIcon" onclick="toggleVideoMute()"></i>
         <i class="fa-solid fa-expand" onclick="toggleFullscreen()"></i>
       </div>
@@ -554,9 +605,7 @@
         <i class="fa-solid fa-cloud-arrow-up"></i> Add Video
       </button>
       <div class="divider-line"></div>
-      <div class="avatars-grid" id="avatarsGrid">
-        <!-- Populated via JS -->
-      </div>
+      <div class="avatars-grid" id="avatarsGrid"></div>
     </div>
 
     <!-- Live Chat Section -->
@@ -594,10 +643,19 @@
         </div>
       </div>
 
+      <div class="emoji-bar" id="emojiBar">
+        <button class="emoji-btn" type="button" onclick="insertEmoji('😀')">😀</button>
+        <button class="emoji-btn" type="button" onclick="insertEmoji('😂')">😂</button>
+        <button class="emoji-btn" type="button" onclick="insertEmoji('🔥')">🔥</button>
+        <button class="emoji-btn" type="button" onclick="insertEmoji('🎬')">🎬</button>
+        <button class="emoji-btn" type="button" onclick="insertEmoji('👍')">👍</button>
+        <button class="emoji-btn" type="button" onclick="insertEmoji('❤️')">❤️</button>
+      </div>
+
       <div class="chat-input-area">
         <div class="input-wrapper">
-          <i class="fa-regular fa-face-smile"></i>
-          <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleEnter(event)" />
+          <i class="fa-regular fa-face-smile" onclick="toggleEmojiBar()" title="Emojis"></i>
+          <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="handleEnter(event)" />
         </div>
         <button class="send-btn" onclick="sendMessage()">
           <i class="fa-solid fa-paper-plane"></i>
@@ -608,20 +666,20 @@
     <!-- Bottom Navigation Controls -->
     <div class="bottom-controls">
       <div class="control-item" onclick="toggleMic(this)">
-        <div class="circle-btn"><i class="fa-solid fa-microphone"></i></div>
+        <div class="circle-btn" id="micBtn"><i class="fa-solid fa-microphone"></i></div>
         <span class="control-label">Mic</span>
       </div>
       <div class="control-item" onclick="toggleMuteAll(this)">
-        <div class="circle-btn muted"><i class="fa-solid fa-microphone-slash"></i></div>
-        <span class="control-label">Mute</span>
+        <div class="circle-btn muted" id="muteAllBtn"><i class="fa-solid fa-microphone-slash"></i></div>
+        <span class="control-label" id="muteAllLabel">Unmute All</span>
       </div>
       <div class="control-item" onclick="syncSeek()">
-        <div class="circle-btn"><i class="fa-solid fa-expand"></i></div>
-        <span class="control-label">Seek</span>
+        <div class="circle-btn"><i class="fa-solid fa-rotate"></i></div>
+        <span class="control-label">Sync</span>
       </div>
       <div class="control-item" onclick="togglePlay()">
-        <div class="circle-btn"><i class="fa-solid fa-pause" id="bottomPauseIcon"></i></div>
-        <span class="control-label" id="bottomPauseLabel">Pause</span>
+        <div class="circle-btn"><i class="fa-solid fa-play" id="bottomPauseIcon"></i></div>
+        <span class="control-label" id="bottomPauseLabel">Play</span>
       </div>
       <div class="control-item" onclick="leaveRoom()">
         <div class="circle-btn leave"><i class="fa-solid fa-phone-slash"></i></div>
@@ -633,8 +691,9 @@
   <!-- Add Video Link Modal -->
   <div class="modal" id="videoModal">
     <div class="modal-content">
-      <h4>Paste Video Link (MP4 / Direct URL)</h4>
-      <input type="text" id="videoUrlInput" placeholder="https://example.com/video.mp4" />
+      <h4>Paste YouTube or MP4 Video Link</h4>
+      <small>Supported: youtube.com/watch?v=..., youtu.be/..., YouTube Video ID, ya direct .mp4 URL</small>
+      <input type="text" id="videoUrlInput" placeholder="https://youtu.be/dQw4w9WgXcQ ya video.mp4" />
       <div class="modal-actions">
         <button style="background:#334155; color:#fff;" onclick="closeModal()">Cancel</button>
         <button style="background:#7c3aed; color:#fff;" onclick="loadVideoUrl()">Load Video</button>
@@ -643,7 +702,6 @@
   </div>
 
   <script>
-    // 10 Users Grid Data
     const users = [
       { name: "Sangram", img: "https://i.pravatar.cc/100?img=11" },
       { name: "Friend1", img: "https://i.pravatar.cc/100?img=12" },
@@ -659,64 +717,171 @@
 
     const avatarsGrid = document.getElementById("avatarsGrid");
     users.forEach(u => {
-      avatarsGrid.innerHTML += `
-        <div class="user-card">
-          <div class="avatar-ring">
-            <img src="${u.img}" alt="${u.name}" />
-            <span class="status-badge"></span>
-          </div>
-          <span class="user-name">${u.name}</span>
+      const card = document.createElement("div");
+      card.className = "user-card";
+      card.innerHTML = `
+        <div class="avatar-ring">
+          <img src="${u.img}" alt="${u.name}" />
+          <span class="status-badge"></span>
         </div>
+        <span class="user-name"></span>
       `;
+      card.querySelector(".user-name").textContent = u.name;
+      avatarsGrid.appendChild(card);
     });
 
-    // Video Play / Pause Logic
     const video = document.getElementById("partyVideo");
+    const ytPlayer = document.getElementById("ytPlayer");
+    const videoWrapper = document.getElementById("videoWrapper");
     const centerPlayBtn = document.getElementById("centerPlayBtn");
     const smallPlayIcon = document.getElementById("smallPlayIcon");
+    const bottomPauseIcon = document.getElementById("bottomPauseIcon");
+    const bottomPauseLabel = document.getElementById("bottomPauseLabel");
+    const seekBar = document.getElementById("seekBar");
+    const timeDisplay = document.getElementById("timeDisplay");
+
+    let activeSource = "mp4"; // "mp4" | "youtube"
+    let currentYouTubeId = "";
+    let ytIsPlaying = false;
+
+    function extractYouTubeId(input) {
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+        return trimmed;
+      }
+      const patterns = [
+        /(?:youtube\.com\/watch\?.*v=)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const match = trimmed.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function sendYouTubeCommand(func, args = []) {
+      if (!ytPlayer.contentWindow) return;
+      ytPlayer.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*"
+      );
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function syncPlayUI(isPlaying) {
+      if (activeSource === "youtube") {
+        centerPlayBtn.style.display = "none";
+      } else {
+        centerPlayBtn.style.display = isPlaying ? "none" : "flex";
+      }
+      smallPlayIcon.className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+      bottomPauseIcon.className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+      bottomPauseLabel.textContent = isPlaying ? "Pause" : "Play";
+    }
 
     function togglePlay() {
+      if (activeSource === "youtube") {
+        if (ytIsPlaying) {
+          sendYouTubeCommand("pauseVideo");
+          ytIsPlaying = false;
+        } else {
+          sendYouTubeCommand("playVideo");
+          ytIsPlaying = true;
+        }
+        syncPlayUI(ytIsPlaying);
+        return;
+      }
+
       if (video.paused) {
-        video.play();
-        centerPlayBtn.style.display = "none";
-        smallPlayIcon.className = "fa-solid fa-pause";
+        video.play().catch(() => {});
       } else {
         video.pause();
-        centerPlayBtn.style.display = "flex";
-        smallPlayIcon.className = "fa-solid fa-play";
       }
     }
 
+    video.addEventListener("play", () => syncPlayUI(true));
+    video.addEventListener("pause", () => syncPlayUI(false));
+    video.addEventListener("loadedmetadata", () => {
+      timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    });
+
+    video.addEventListener("timeupdate", () => {
+      if (video.duration) {
+        seekBar.value = (video.currentTime / video.duration) * 100;
+        timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+      }
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (activeSource === "mp4" && video.duration) {
+        video.currentTime = (seekBar.value / 100) * video.duration;
+      }
+    });
+
     function toggleVideoMute() {
       video.muted = !video.muted;
-      document.getElementById("volIcon").className = video.muted 
-        ? "fa-solid fa-volume-xmark" 
+      document.getElementById("volIcon").className = video.muted
+        ? "fa-solid fa-volume-xmark"
         : "fa-solid fa-volume-high";
     }
 
     function toggleFullscreen() {
-      if (video.requestFullscreen) video.requestFullscreen();
+      if (!document.fullscreenElement && videoWrapper.requestFullscreen) {
+        videoWrapper.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
 
     // Chat Functions
+    function appendMessage(author, timeStr, text, avatarUrl) {
+      const msgList = document.getElementById("messagesList");
+      const row = document.createElement("div");
+      row.className = "msg-row";
+
+      const img = document.createElement("img");
+      img.src = avatarUrl;
+      img.alt = author;
+
+      const content = document.createElement("div");
+      content.className = "msg-content";
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = `${author} • `;
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = timeStr;
+      meta.appendChild(timeSpan);
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+
+      content.append(meta, bubble);
+      row.append(img, content);
+      msgList.appendChild(row);
+      msgList.scrollTop = msgList.scrollHeight;
+    }
+
     function sendMessage() {
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
       if (!text) return;
 
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const msgList = document.getElementById("messagesList");
-      msgList.innerHTML += `
-        <div class="msg-row">
-          <img src="https://i.pravatar.cc/100?img=11" alt="You" />
-          <div class="msg-content">
-            <div class="msg-meta">You • <span>${now}</span></div>
-            <div class="msg-bubble">${text}</div>
-          </div>
-        </div>
-      `;
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendMessage("You", now, text, "https://i.pravatar.cc/100?img=11");
       input.value = "";
-      msgList.scrollTop = msgList.scrollHeight;
+      document.getElementById("emojiBar").classList.remove("open");
     }
 
     function handleEnter(e) {
@@ -727,28 +892,92 @@
       document.getElementById("messagesList").innerHTML = "";
     }
 
-    // Modal & Video Loader
+    function toggleEmojiBar() {
+      document.getElementById("emojiBar").classList.toggle("open");
+    }
+
+    function insertEmoji(emoji) {
+      const input = document.getElementById("chatInput");
+      input.value += emoji;
+      input.focus();
+    }
+
+    // Modal & Video Loader (YouTube + MP4)
     function openModal() { document.getElementById("videoModal").style.display = "flex"; }
     function closeModal() { document.getElementById("videoModal").style.display = "none"; }
 
     function loadVideoUrl() {
       const url = document.getElementById("videoUrlInput").value.trim();
-      if (url) {
-        video.src = url;
-        video.play();
-        centerPlayBtn.style.display = "none";
+      if (!url) {
+        closeModal();
+        return;
       }
+
+      const ytId = extractYouTubeId(url);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      if (ytId) {
+        activeSource = "youtube";
+        currentYouTubeId = ytId;
+        ytIsPlaying = true;
+        video.pause();
+        videoWrapper.classList.add("yt-active");
+        centerPlayBtn.style.display = "none";
+
+        const origin = window.location.origin && window.location.origin !== "null"
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : "";
+        ytPlayer.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=1&rel=0${origin}`;
+
+        syncPlayUI(true);
+        appendMessage("System", now, `Loaded YouTube video (${ytId})`, "https://i.pravatar.cc/100?img=11");
+      } else {
+        activeSource = "mp4";
+        currentYouTubeId = "";
+        ytPlayer.src = "";
+        videoWrapper.classList.remove("yt-active");
+
+        video.src = url;
+        video.play().catch(() => {});
+        appendMessage("System", now, "Loaded video stream", "https://i.pravatar.cc/100?img=11");
+      }
+
+      document.getElementById("videoUrlInput").value = "";
       closeModal();
     }
 
     function copyRoomId() {
-      const roomId = document.getElementById("roomIdText").innerText;
-      navigator.clipboard.writeText(roomId);
-      alert("Room ID copied: " + roomId);
+      const roomId = document.getElementById("roomIdText").textContent;
+      navigator.clipboard?.writeText(roomId).catch(() => {});
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendMessage("System", now, `Copied Room ID "${roomId}" to clipboard`, "https://i.pravatar.cc/100?img=11");
     }
 
     function toggleMic(el) {
-      el.querySelector(".circle-btn").classList.toggle("muted");
+      const btn = el.querySelector(".circle-btn");
+      const icon = btn.querySelector("i");
+      const isMuted = btn.classList.toggle("muted");
+      icon.className = isMuted ? "fa-solid fa-microphone-slash" : "fa-solid fa-microphone";
+    }
+
+    let allMuted = true;
+    function toggleMuteAll(el) {
+      allMuted = !allMuted;
+      const btn = el.querySelector(".circle-btn");
+      const icon = btn.querySelector("i");
+      const label = document.getElementById("muteAllLabel");
+      btn.classList.toggle("muted", allMuted);
+      icon.className = allMuted ? "fa-solid fa-microphone-slash" : "fa-solid fa-microphone";
+      label.textContent = allMuted ? "Unmute All" : "Mute All";
+    }
+
+    function syncSeek() {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (activeSource === "youtube") {
+        appendMessage("System", now, `Synced YouTube video (${currentYouTubeId})`, "https://i.pravatar.cc/100?img=11");
+      } else {
+        appendMessage("System", now, `Synced playback to ${formatTime(video.currentTime)}`, "https://i.pravatar.cc/100?img=11");
+      }
     }
 
     function leaveRoom() {
