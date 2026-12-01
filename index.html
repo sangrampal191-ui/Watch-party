@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Watch Party</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     * {
       margin: 0;
@@ -143,15 +142,16 @@
       display: block;
     }
 
-    .stream-banner {
+    .upload-status-pill {
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(15, 10, 35, 0.85);
+      background: rgba(15, 10, 35, 0.88);
       border: 1px solid #a855f7;
       color: #f3e8ff;
       font-size: 11px;
-      padding: 4px 10px;
+      font-weight: 600;
+      padding: 5px 10px;
       border-radius: 999px;
       z-index: 4;
       display: none;
@@ -159,30 +159,7 @@
       gap: 6px;
     }
 
-    .stream-banner.show {
-      display: flex;
-    }
-
-    .unmute-stream-btn {
-      position: absolute;
-      bottom: 48px;
-      right: 12px;
-      background: linear-gradient(135deg, #7c3aed, #5b21b6);
-      border: 1px solid #d8b4fe;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      z-index: 4;
-      display: none;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
-    }
-
-    .unmute-stream-btn.show {
+    .upload-status-pill.show {
       display: flex;
     }
 
@@ -699,14 +676,10 @@
 
     <!-- Video Player Section -->
     <div class="video-wrapper" id="videoWrapper">
-      <div class="stream-banner" id="streamBanner">
-        <i class="fa-solid fa-tower-broadcast"></i>
-        <span id="streamBannerText">Gallery Live Stream</span>
+      <div class="upload-status-pill" id="uploadStatusPill">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span id="uploadStatusText">Uploading...</span>
       </div>
-
-      <button type="button" class="unmute-stream-btn" id="unmuteStreamBtn" onclick="enableRemoteStreamAudio()">
-        <i class="fa-solid fa-volume-high"></i> Tap to Unmute / Play
-      </button>
 
       <i class="fa-solid fa-expand top-expand" onclick="toggleFullscreen()" title="Fullscreen"></i>
 
@@ -862,6 +835,13 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytesResumable,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyAk280-D-y7IuRltK2j7hWlhGnCaSCFLXY",
       authDomain: "watch-party-f30a3.firebaseapp.com",
@@ -877,6 +857,7 @@
 
     const DEFAULT_MP4_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
     const DEFAULT_AVATAR = "https://i.pravatar.cc/100?img=11";
+    const MAX_GALLERY_SIZE_MB = 100;
     const AVATAR_POOL = [
       "https://i.pravatar.cc/100?img=11",
       "https://i.pravatar.cc/100?img=12",
@@ -892,6 +873,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const storage = getStorage(app);
 
     const urlParams = new URLSearchParams(window.location.search);
     const roomId = (urlParams.get("room") || document.getElementById("roomIdText").textContent || "dost123").trim();
@@ -913,8 +895,6 @@
       AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
     sessionStorage.setItem("wp_user_avatar", myAvatar);
 
-    const peerId = `wp_${roomId}_${sessionId}`.replace(/[^a-zA-Z0-9_-]/g, "_");
-
     const stateRef = ref(db, `watchRooms/${roomId}/state`);
     const chatRef = ref(db, `watchRooms/${roomId}/chat`);
     const presenceRef = ref(db, `watchRooms/${roomId}/presence`);
@@ -922,16 +902,17 @@
 
     const avatarsGrid = document.getElementById("avatarsGrid");
     const onlineCountEl = document.getElementById("onlineCount");
+    const uploadStatusPill = document.getElementById("uploadStatusPill");
+    const uploadStatusText = document.getElementById("uploadStatusText");
 
-    let latestPresenceEntries = [];
-    let peer = null;
-    let activeOutgoingCalls = [];
-    let activeGalleryStream = null;
+    function setUploadStatus(text, show = true) {
+      uploadStatusText.textContent = text;
+      uploadStatusPill.classList.toggle("show", show);
+    }
 
     function renderPresenceList(presenceData) {
       const entries = presenceData ? Object.entries(presenceData) : [];
       entries.sort((a, b) => (a[1]?.joinedAt || 0) - (b[1]?.joinedAt || 0));
-      latestPresenceEntries = entries;
 
       const count = entries.length;
       onlineCountEl.textContent = `${count} Online`;
@@ -966,18 +947,12 @@
         card.append(ring, nameSpan);
         avatarsGrid.appendChild(card);
       });
-
-      // Agar hum abhi gallery stream share kar rahe hain aur naya dost join hua hai toh usko bhi stream call bhejo
-      if (activeSource === "gallery" && activeGalleryStream) {
-        broadcastGalleryStreamToPeers();
-      }
     }
 
     onDisconnect(myPresenceRef).remove().catch(() => {});
     set(myPresenceRef, {
       name: myName,
       avatar: myAvatar,
-      peerId,
       joinedAt: Date.now(),
       updatedAt: serverTimestamp()
     }).catch(err => console.error("Presence set error:", err));
@@ -996,113 +971,14 @@
     const seekBar = document.getElementById("seekBar");
     const timeDisplay = document.getElementById("timeDisplay");
     const galleryVideoInput = document.getElementById("galleryVideoInput");
-    const streamBanner = document.getElementById("streamBanner");
-    const streamBannerText = document.getElementById("streamBannerText");
-    const unmuteStreamBtn = document.getElementById("unmuteStreamBtn");
 
-    let activeSource = "mp4"; // "mp4" | "youtube" | "gallery" | "remote-stream"
+    let activeSource = "mp4"; // "mp4" | "youtube"
     let currentMediaUrl = DEFAULT_MP4_URL;
     let currentYouTubeId = "";
     let currentObjectUrl = null;
     let ytIsPlaying = false;
     let applyingRemote = false;
     let lastCommandAt = 0;
-
-    function initPeer() {
-      if (typeof Peer === "undefined") return;
-      peer = new Peer(peerId, { debug: 1 });
-
-      peer.on("call", call => {
-        // Dost ke phone par incoming gallery stream receive karna
-        call.answer();
-        call.on("stream", remoteStream => {
-          stopGalleryStream();
-          revokeGalleryUrl();
-
-          activeSource = "remote-stream";
-          currentYouTubeId = "";
-          ytIsPlaying = false;
-          ytPlayer.src = "";
-          videoWrapper.classList.remove("yt-active");
-          setActivePresetChip(null);
-
-          video.srcObject = remoteStream;
-          video.muted = true; // Mobile browser autoplay ke liye pehle muted play try karte hain
-          video.play().then(() => {
-            unmuteStreamBtn.classList.add("show");
-          }).catch(() => {
-            unmuteStreamBtn.classList.add("show");
-          });
-
-          streamBannerText.textContent = "Dost ka Gallery Video Live";
-          streamBanner.classList.add("show");
-          syncPlayUI(true);
-        });
-      });
-
-      peer.on("error", err => {
-        console.warn("PeerJS notice:", err?.type || err);
-      });
-    }
-
-    initPeer();
-
-    function stopOutgoingCalls() {
-      activeOutgoingCalls.forEach(c => {
-        try { c.close(); } catch {}
-      });
-      activeOutgoingCalls = [];
-    }
-
-    function stopGalleryStream() {
-      stopOutgoingCalls();
-      if (activeGalleryStream) {
-        activeGalleryStream.getTracks().forEach(track => {
-          try { track.stop(); } catch {}
-        });
-        activeGalleryStream = null;
-      }
-      if (video.srcObject) {
-        video.srcObject = null;
-      }
-      streamBanner.classList.remove("show");
-      unmuteStreamBtn.classList.remove("show");
-    }
-
-    function captureVideoElementStream() {
-      if (typeof video.captureStream === "function") {
-        return video.captureStream();
-      }
-      if (typeof video.mozCaptureStream === "function") {
-        return video.mozCaptureStream();
-      }
-      return null;
-    }
-
-    function broadcastGalleryStreamToPeers() {
-      if (!peer || !activeGalleryStream) return;
-      stopOutgoingCalls();
-
-      latestPresenceEntries.forEach(([id, member]) => {
-        if (id === sessionId) return;
-        const targetPeerId = member?.peerId || `wp_${roomId}_${id}`.replace(/[^a-zA-Z0-9_-]/g, "_");
-        try {
-          const outgoingCall = peer.call(targetPeerId, activeGalleryStream);
-          if (outgoingCall) {
-            activeOutgoingCalls.push(outgoingCall);
-          }
-        } catch (err) {
-          console.error("Error calling friend peer:", err);
-        }
-      });
-    }
-
-    function enableRemoteStreamAudio() {
-      video.muted = false;
-      video.play().catch(() => {});
-      document.getElementById("volIcon").className = "fa-solid fa-volume-high";
-      unmuteStreamBtn.classList.remove("show");
-    }
 
     function revokeGalleryUrl() {
       if (currentObjectUrl) {
@@ -1168,13 +1044,15 @@
 
     function publishState(action, time = video.currentTime || 0, overrideSource = null, overrideUrl = null, overrideYtId = null) {
       const sourceToPublish = overrideSource || activeSource;
+      const urlToPublish = overrideUrl !== null ? overrideUrl : currentMediaUrl;
+
+      // Local blob URL kisi aur device par nahi chal sakta
+      if (!urlToPublish || urlToPublish.startsWith("blob:")) return;
 
       const payload = {
         action,
         source: sourceToPublish,
-        senderId: sessionId,
-        senderName: myName,
-        url: overrideUrl !== null ? overrideUrl : currentMediaUrl,
+        url: urlToPublish,
         ytId: overrideYtId !== null ? overrideYtId : currentYouTubeId,
         time: Number.isFinite(time) ? time : 0,
         commandAt: Date.now(),
@@ -1186,7 +1064,6 @@
     }
 
     function applyYouTubeSource(ytId, autoplay = true) {
-      stopGalleryStream();
       revokeGalleryUrl();
       activeSource = "youtube";
       currentYouTubeId = ytId;
@@ -1205,9 +1082,10 @@
       syncPlayUI(autoplay);
     }
 
-    function applyMp4Source(customUrl = null, autoplay = false, startTime = 0) {
-      stopGalleryStream();
-      revokeGalleryUrl();
+    function applyMp4Source(customUrl = null, autoplay = false, startTime = 0, keepLocalUrl = false) {
+      if (!keepLocalUrl) {
+        revokeGalleryUrl();
+      }
       const targetUrl = customUrl || DEFAULT_MP4_URL;
       activeSource = "mp4";
       currentYouTubeId = "";
@@ -1257,24 +1135,6 @@
       const shouldPlay = state.action === "play";
       const targetTime = Number(state.time) || 0;
 
-      // Agar sender ne gallery stream shuru kiya hai toh receiver stream call ka wait karega
-      if (state.source === "gallery") {
-        if (state.senderId !== sessionId) {
-          streamBannerText.textContent = `${state.senderName || "Dost"} gallery video bhej raha hai...`;
-          streamBanner.classList.add("show");
-          if (activeSource === "remote-stream") {
-            if (shouldPlay) {
-              video.play().catch(() => {});
-            } else {
-              video.pause();
-            }
-            syncPlayUI(shouldPlay);
-          }
-        }
-        releaseLock();
-        return;
-      }
-
       if (state.source === "youtube" && state.ytId) {
         const isSameYt = activeSource === "youtube" && currentYouTubeId === state.ytId && ytPlayer.src;
         if (!isSameYt) {
@@ -1292,10 +1152,15 @@
       }
 
       const targetUrl = state.url || DEFAULT_MP4_URL;
+      if (targetUrl.startsWith("blob:")) {
+        releaseLock();
+        return;
+      }
+
       const isSameMp4 = activeSource === "mp4" && currentMediaUrl === targetUrl;
 
       if (!isSameMp4) {
-        applyMp4Source(targetUrl, shouldPlay, targetTime);
+        applyMp4Source(targetUrl, shouldPlay, targetTime, false);
         releaseLock();
         return;
       }
@@ -1337,20 +1202,20 @@
 
     video.addEventListener("play", () => {
       syncPlayUI(true);
-      if (!applyingRemote && activeSource !== "remote-stream") {
+      if (!applyingRemote) {
         publishState("play", video.currentTime || 0);
       }
     });
 
     video.addEventListener("pause", () => {
       syncPlayUI(false);
-      if (!applyingRemote && activeSource !== "remote-stream") {
+      if (!applyingRemote) {
         publishState("pause", video.currentTime || 0);
       }
     });
 
     video.addEventListener("seeked", () => {
-      if (!applyingRemote && activeSource !== "gallery" && activeSource !== "remote-stream") {
+      if (!applyingRemote) {
         publishState(video.paused ? "pause" : "play", video.currentTime || 0);
       }
     });
@@ -1367,7 +1232,7 @@
     });
 
     seekBar.addEventListener("input", () => {
-      if (activeSource !== "youtube" && activeSource !== "remote-stream" && video.duration) {
+      if (activeSource !== "youtube" && video.duration) {
         video.currentTime = (seekBar.value / 100) * video.duration;
       }
     });
@@ -1377,9 +1242,6 @@
       document.getElementById("volIcon").className = video.muted
         ? "fa-solid fa-volume-xmark"
         : "fa-solid fa-volume-high";
-      if (!video.muted) {
-        unmuteStreamBtn.classList.remove("show");
-      }
     }
 
     function toggleFullscreen() {
@@ -1480,56 +1342,85 @@
       publishState("play", 0, "mp4", targetUrl, "");
     }
 
-    // Gallery Video Picker + Dost ko Stream Share
+    // Gallery Video Picker -> Upload to Firebase Storage & Share URL
     function openGalleryPicker() {
       galleryVideoInput.click();
     }
 
     function handleGalleryVideoSelect(event) {
       const file = event.target.files && event.target.files[0];
+      galleryVideoInput.value = "";
       if (!file) return;
 
-      stopGalleryStream();
-      revokeGalleryUrl();
-
-      const objectUrl = URL.createObjectURL(file);
-      currentObjectUrl = objectUrl;
-      activeSource = "gallery";
-      currentYouTubeId = "";
-      currentMediaUrl = `gallery://${encodeURIComponent(file.name)}`;
-      ytIsPlaying = false;
-      ytPlayer.src = "";
-      videoWrapper.classList.remove("yt-active");
-      setActivePresetChip(null);
-
-      video.src = objectUrl;
-
-      const startSharingStream = () => {
-        const stream = captureVideoElementStream();
-        if (stream) {
-          activeGalleryStream = stream;
-          broadcastGalleryStreamToPeers();
-          streamBannerText.textContent = `Sharing Gallery: ${file.name}`;
-          streamBanner.classList.add("show");
-        } else {
-          streamBannerText.textContent = "Browser stream capture supported nahi hai";
-          streamBanner.classList.add("show");
-        }
-      };
-
-      video.addEventListener("loadeddata", startSharingStream, { once: true });
-      video.play().then(() => {
-        if (!activeGalleryStream) {
-          startSharingStream();
-        }
-      }).catch(() => {});
-
+      const sizeMb = file.size / (1024 * 1024);
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      appendMessage("System", now, `Sharing gallery video with room: ${file.name}`, DEFAULT_AVATAR);
-      publishState("play", 0, "gallery", currentMediaUrl, "");
 
-      galleryVideoInput.value = "";
+      if (sizeMb > MAX_GALLERY_SIZE_MB) {
+        appendMessage(
+          "System",
+          now,
+          `Video ${sizeMb.toFixed(1)} MB ka hai (${MAX_GALLERY_SIZE_MB} MB limit). Chhota video chunein.`,
+          DEFAULT_AVATAR
+        );
+        return;
+      }
+
       closeModal();
+
+      // Pehle apne phone par turant preview chalayein
+      revokeGalleryUrl();
+      const localPreviewUrl = URL.createObjectURL(file);
+      currentObjectUrl = localPreviewUrl;
+      applyMp4Source(localPreviewUrl, true, 0, true);
+      setUploadStatus("Uploading 0%...", true);
+      appendMessage("System", now, `Uploading "${file.name}" for dost...`, DEFAULT_AVATAR);
+
+      const safeFileName = (file.name || "gallery_video.mp4").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const fileRef = storageRef(storage, `watchRooms/${roomId}/gallery/${Date.now()}_${safeFileName}`);
+      const uploadTask = uploadBytesResumable(fileRef, file, {
+        contentType: file.type || "video/mp4"
+      });
+
+      uploadTask.on(
+        "state_changed",
+        snapshot => {
+          const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+          setUploadStatus(`Uploading ${pct}%...`, true);
+        },
+        err => {
+          console.error("Firebase Storage upload error:", err);
+          setUploadStatus("Upload failed (Storage rules check karein)", true);
+          setTimeout(() => setUploadStatus("", false), 4000);
+          appendMessage(
+            "System",
+            now,
+            "Gallery upload fail hua. Firebase Storage rules mein read/write allow check karein.",
+            DEFAULT_AVATAR
+          );
+        },
+        async () => {
+          try {
+            const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
+            setUploadStatus("Shared with dost!", true);
+            setTimeout(() => setUploadStatus("", false), 2500);
+
+            const currentTime = video.currentTime || 0;
+            const shouldPlay = !video.paused;
+
+            // Dono phones ke liye common public URL set karein
+            currentMediaUrl = downloadUrl;
+            activeSource = "mp4";
+            publishState(shouldPlay ? "play" : "pause", currentTime, "mp4", downloadUrl, "");
+
+            const doneTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            appendMessage("System", doneTime, `Gallery video dost ke saath share ho gaya: ${file.name}`, DEFAULT_AVATAR);
+          } catch (urlErr) {
+            console.error("Download URL error:", urlErr);
+            setUploadStatus("Link generation failed", true);
+            setTimeout(() => setUploadStatus("", false), 3000);
+          }
+        }
+      );
     }
 
     // Modal & Video Loader (YouTube + MP4)
@@ -1584,13 +1475,6 @@
       if (activeSource === "youtube") {
         appendMessage("System", now, `Synced YouTube video (${currentYouTubeId})`, DEFAULT_AVATAR);
         publishState(ytIsPlaying ? "play" : "pause", 0);
-      } else if (activeSource === "gallery") {
-        broadcastGalleryStreamToPeers();
-        appendMessage("System", now, `Re-synced gallery stream at ${formatTime(video.currentTime)}`, DEFAULT_AVATAR);
-        publishState(video.paused ? "pause" : "play", video.currentTime || 0, "gallery");
-      } else if (activeSource === "remote-stream") {
-        enableRemoteStreamAudio();
-        appendMessage("System", now, "Synced with dost's live gallery stream", DEFAULT_AVATAR);
       } else {
         appendMessage("System", now, `Synced playback to ${formatTime(video.currentTime)}`, DEFAULT_AVATAR);
         publishState(video.paused ? "pause" : "play", video.currentTime || 0);
@@ -1602,9 +1486,7 @@
         try {
           await remove(myPresenceRef);
         } catch {}
-        stopGalleryStream();
         revokeGalleryUrl();
-        try { peer?.destroy(); } catch {}
         window.location.reload();
       }
     }
@@ -1642,7 +1524,6 @@
       loadVideoUrl,
       openGalleryPicker,
       handleGalleryVideoSelect,
-      enableRemoteStreamAudio,
       clearChat,
       toggleEmojiBar,
       insertEmoji,
