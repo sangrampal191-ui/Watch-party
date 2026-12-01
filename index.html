@@ -27,7 +27,7 @@
       max-width: 450px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     /* Header Section */
@@ -205,6 +205,57 @@
       cursor: pointer;
     }
 
+    /* Quick YouTube Presets Strip */
+    .yt-presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #7c3aed transparent;
+    }
+
+    .yt-badge-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e9d5ff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .yt-badge-label i {
+      color: #ff4d4d;
+      font-size: 14px;
+    }
+
+    .preset-chip {
+      background: rgba(23, 14, 52, 0.85);
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      color: #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .preset-chip:hover {
+      border-color: #c084fc;
+      background: rgba(124, 58, 237, 0.25);
+    }
+
+    .preset-chip.active {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      border-color: #d8b4fe;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+    }
+
     /* Add Video + Friends Avatars Row */
     .members-section {
       display: flex;
@@ -212,21 +263,33 @@
       gap: 10px;
     }
 
-    .add-video-btn {
+    .video-actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .add-video-btn,
+    .gallery-btn {
       background: linear-gradient(135deg, #7c3aed, #5b21b6);
       border: 1.5px solid #a855f7;
       color: #fff;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 25px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
-      margin-top: 6px;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+    }
+
+    .gallery-btn {
+      background: rgba(23, 14, 52, 0.9);
+      border-color: #c084fc;
     }
 
     .divider-line {
@@ -524,13 +587,29 @@
       line-height: 1.4;
     }
 
-    .modal-content input {
+    .modal-content input[type="text"] {
       padding: 10px;
       border-radius: 10px;
       border: 1px solid #7c3aed;
       background: #0d0722;
       color: #fff;
       outline: none;
+    }
+
+    .modal-gallery-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed #c084fc;
+      background: rgba(124, 58, 237, 0.2);
+      color: #f3e8ff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .modal-actions {
@@ -599,11 +678,40 @@
       </div>
     </div>
 
+    <!-- Quick YouTube Presets Strip -->
+    <div class="yt-presets-bar" id="ytPresetsBar">
+      <span class="yt-badge-label"><i class="fa-brands fa-youtube"></i> Quick YT:</span>
+      <button type="button" class="preset-chip" data-yt-id="aqz-KE-bpKQ" onclick="selectYouTubePreset(this, 'aqz-KE-bpKQ', 'Big Buck Bunny 4K')">
+        Big Buck Bunny
+      </button>
+      <button type="button" class="preset-chip" data-yt-id="YE7VzlLtp-4" onclick="selectYouTubePreset(this, 'YE7VzlLtp-4', 'Elephant Dream')">
+        Elephant Dream
+      </button>
+      <button type="button" class="preset-chip" data-yt-id="ScMzIvxBSi4" onclick="selectYouTubePreset(this, 'ScMzIvxBSi4', 'Test Trailer')">
+        Test Trailer
+      </button>
+      <button type="button" class="preset-chip active" id="mp4PresetChip" onclick="switchToMp4Stream()">
+        MP4 Default
+      </button>
+    </div>
+
     <!-- Add Video & Online Members Grid -->
     <div class="members-section">
-      <button class="add-video-btn" onclick="openModal()">
-        <i class="fa-solid fa-cloud-arrow-up"></i> Add Video
-      </button>
+      <div class="video-actions-col">
+        <button class="add-video-btn" type="button" onclick="openModal()">
+          <i class="fa-solid fa-link"></i> Add Link
+        </button>
+        <button class="gallery-btn" type="button" onclick="openGalleryPicker()">
+          <i class="fa-solid fa-photo-film"></i> Gallery
+        </button>
+      </div>
+      <input
+        type="file"
+        id="galleryVideoInput"
+        accept="video/*"
+        style="display: none;"
+        onchange="handleGalleryVideoSelect(event)"
+      />
       <div class="divider-line"></div>
       <div class="avatars-grid" id="avatarsGrid"></div>
     </div>
@@ -691,9 +799,12 @@
   <!-- Add Video Link Modal -->
   <div class="modal" id="videoModal">
     <div class="modal-content">
-      <h4>Paste YouTube or MP4 Video Link</h4>
-      <small>Supported: youtube.com/watch?v=..., youtu.be/..., YouTube Video ID, ya direct .mp4 URL</small>
-      <input type="text" id="videoUrlInput" placeholder="https://youtu.be/dQw4w9WgXcQ ya video.mp4" />
+      <h4>Add Video from Gallery or Link</h4>
+      <button type="button" class="modal-gallery-btn" onclick="openGalleryPicker()">
+        <i class="fa-solid fa-photo-film"></i> Choose Video from Gallery
+      </button>
+      <small>Or paste YouTube link (watch?v=..., youtu.be/...) / direct .mp4 URL:</small>
+      <input type="text" id="videoUrlInput" placeholder="https://youtu.be/aqz-KE-bpKQ or video.mp4" />
       <div class="modal-actions">
         <button style="background:#334155; color:#fff;" onclick="closeModal()">Cancel</button>
         <button style="background:#7c3aed; color:#fff;" onclick="loadVideoUrl()">Load Video</button>
@@ -739,10 +850,29 @@
     const bottomPauseLabel = document.getElementById("bottomPauseLabel");
     const seekBar = document.getElementById("seekBar");
     const timeDisplay = document.getElementById("timeDisplay");
+    const galleryVideoInput = document.getElementById("galleryVideoInput");
 
-    let activeSource = "mp4"; // "mp4" | "youtube"
+    let activeSource = "mp4"; // "mp4" | "youtube" | "gallery"
     let currentYouTubeId = "";
+    let currentObjectUrl = null;
     let ytIsPlaying = false;
+
+    function revokeGalleryUrl() {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+    }
+
+    function setActivePresetChip(ytId = null) {
+      document.querySelectorAll(".preset-chip").forEach(chip => {
+        if (ytId) {
+          chip.classList.toggle("active", chip.dataset.ytId === ytId);
+        } else {
+          chip.classList.toggle("active", chip.id === "mp4PresetChip");
+        }
+      });
+    }
 
     function extractYouTubeId(input) {
       const trimmed = input.trim();
@@ -823,7 +953,7 @@
     });
 
     seekBar.addEventListener("input", () => {
-      if (activeSource === "mp4" && video.duration) {
+      if (activeSource !== "youtube" && video.duration) {
         video.currentTime = (seekBar.value / 100) * video.duration;
       }
     });
@@ -902,6 +1032,77 @@
       input.focus();
     }
 
+    function playYouTubeById(ytId, labelText = "") {
+      revokeGalleryUrl();
+      activeSource = "youtube";
+      currentYouTubeId = ytId;
+      ytIsPlaying = true;
+      video.pause();
+      videoWrapper.classList.add("yt-active");
+      centerPlayBtn.style.display = "none";
+      setActivePresetChip(ytId);
+
+      const origin = window.location.origin && window.location.origin !== "null"
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+      ytPlayer.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=1&rel=0${origin}`;
+
+      syncPlayUI(true);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const labelSuffix = labelText ? ` — ${labelText}` : "";
+      appendMessage("System", now, `Loaded YouTube video (${ytId})${labelSuffix}`, "https://i.pravatar.cc/100?img=11");
+    }
+
+    function selectYouTubePreset(el, ytId, labelText) {
+      playYouTubeById(ytId, labelText);
+    }
+
+    function switchToMp4Stream(customUrl = null) {
+      revokeGalleryUrl();
+      activeSource = "mp4";
+      currentYouTubeId = "";
+      ytIsPlaying = false;
+      ytPlayer.src = "";
+      videoWrapper.classList.remove("yt-active");
+      setActivePresetChip(null);
+
+      if (customUrl) {
+        video.src = customUrl;
+      }
+      video.play().catch(() => {});
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendMessage("System", now, customUrl ? "Loaded custom video stream" : "Switched to default MP4 video", "https://i.pravatar.cc/100?img=11");
+    }
+
+    // Gallery Video Picker
+    function openGalleryPicker() {
+      galleryVideoInput.click();
+    }
+
+    function handleGalleryVideoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      revokeGalleryUrl();
+      const objectUrl = URL.createObjectURL(file);
+      currentObjectUrl = objectUrl;
+      activeSource = "gallery";
+      currentYouTubeId = "";
+      ytIsPlaying = false;
+      ytPlayer.src = "";
+      videoWrapper.classList.remove("yt-active");
+      setActivePresetChip(null);
+
+      video.src = objectUrl;
+      video.play().catch(() => {});
+
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      appendMessage("System", now, `Playing gallery video: ${file.name}`, "https://i.pravatar.cc/100?img=11");
+
+      galleryVideoInput.value = "";
+      closeModal();
+    }
+
     // Modal & Video Loader (YouTube + MP4)
     function openModal() { document.getElementById("videoModal").style.display = "flex"; }
     function closeModal() { document.getElementById("videoModal").style.display = "none"; }
@@ -914,32 +1115,10 @@
       }
 
       const ytId = extractYouTubeId(url);
-      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
       if (ytId) {
-        activeSource = "youtube";
-        currentYouTubeId = ytId;
-        ytIsPlaying = true;
-        video.pause();
-        videoWrapper.classList.add("yt-active");
-        centerPlayBtn.style.display = "none";
-
-        const origin = window.location.origin && window.location.origin !== "null"
-          ? `&origin=${encodeURIComponent(window.location.origin)}`
-          : "";
-        ytPlayer.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=1&rel=0${origin}`;
-
-        syncPlayUI(true);
-        appendMessage("System", now, `Loaded YouTube video (${ytId})`, "https://i.pravatar.cc/100?img=11");
+        playYouTubeById(ytId);
       } else {
-        activeSource = "mp4";
-        currentYouTubeId = "";
-        ytPlayer.src = "";
-        videoWrapper.classList.remove("yt-active");
-
-        video.src = url;
-        video.play().catch(() => {});
-        appendMessage("System", now, "Loaded video stream", "https://i.pravatar.cc/100?img=11");
+        switchToMp4Stream(url);
       }
 
       document.getElementById("videoUrlInput").value = "";
@@ -982,6 +1161,7 @@
 
     function leaveRoom() {
       if (confirm("Are you sure you want to leave the Watch Party?")) {
+        revokeGalleryUrl();
         window.location.reload();
       }
     }
