@@ -98,6 +98,7 @@
       font-size: 13px;
       font-weight: 500;
       color: #e2e8f0;
+      white-space: nowrap;
     }
 
     .green-dot {
@@ -303,6 +304,8 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 8px 6px;
       flex: 1;
+      min-height: 58px;
+      align-content: start;
     }
 
     .user-card {
@@ -645,7 +648,7 @@
       </div>
       <div class="online-status">
         <span class="green-dot"></span>
-        <span id="onlineCount">10 Online</span>
+        <span id="onlineCount">1 Online</span>
         <i class="fa-solid fa-user-group"></i>
       </div>
     </div>
@@ -727,29 +730,7 @@
         </button>
       </div>
 
-      <div class="messages-list" id="messagesList">
-        <div class="msg-row">
-          <img src="https://i.pravatar.cc/100?img=11" alt="Sangram" />
-          <div class="msg-content">
-            <div class="msg-meta">Sangram • <span>4:52 PM</span></div>
-            <div class="msg-bubble">Hi! Let’s watch together 😀</div>
-          </div>
-        </div>
-        <div class="msg-row">
-          <img src="https://i.pravatar.cc/100?img=12" alt="Friend1" />
-          <div class="msg-content">
-            <div class="msg-meta">Friend1 • <span>4:53 PM</span></div>
-            <div class="msg-bubble">Great! 👍</div>
-          </div>
-        </div>
-        <div class="msg-row">
-          <img src="https://i.pravatar.cc/100?img=13" alt="Raju" />
-          <div class="msg-content">
-            <div class="msg-meta">Raju • <span>4:54 PM</span></div>
-            <div class="msg-bubble">Nice Movie! 🎬</div>
-          </div>
-        </div>
-      </div>
+      <div class="messages-list" id="messagesList"></div>
 
       <div class="emoji-bar" id="emojiBar">
         <button class="emoji-btn" type="button" onclick="insertEmoji('😀')">😀</button>
@@ -812,33 +793,130 @@
     </div>
   </div>
 
-  <script>
-    const users = [
-      { name: "Sangram", img: "https://i.pravatar.cc/100?img=11" },
-      { name: "Friend1", img: "https://i.pravatar.cc/100?img=12" },
-      { name: "Raju", img: "https://i.pravatar.cc/100?img=13" },
-      { name: "Bikram", img: "https://i.pravatar.cc/100?img=14" },
-      { name: "Sunil", img: "https://i.pravatar.cc/100?img=15" },
-      { name: "Anil", img: "https://i.pravatar.cc/100?img=33" },
-      { name: "Pintu", img: "https://i.pravatar.cc/100?img=51" },
-      { name: "Rahul", img: "https://i.pravatar.cc/100?img=52" },
-      { name: "Deepak", img: "https://i.pravatar.cc/100?img=53" },
-      { name: "Samar", img: "https://i.pravatar.cc/100?img=59" }
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue,
+      push,
+      onChildAdded,
+      onDisconnect,
+      remove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAk280-D-y7IuRltK2j7hWlhGnCaSCFLXY",
+      authDomain: "watch-party-f30a3.firebaseapp.com",
+      databaseURL:
+        "https://watch-party-f30a3-default-rtdb.firebaseio.com",
+      projectId: "watch-party-f30a3",
+      storageBucket:
+        "watch-party-f30a3.firebasestorage.app",
+      messagingSenderId: "694842881570",
+      appId:
+        "1:694842881570:web:1ff85754e84ba7f0397c7b"
+    };
+
+    const DEFAULT_MP4_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
+    const DEFAULT_AVATAR = "https://i.pravatar.cc/100?img=11";
+    const AVATAR_POOL = [
+      "https://i.pravatar.cc/100?img=11",
+      "https://i.pravatar.cc/100?img=12",
+      "https://i.pravatar.cc/100?img=13",
+      "https://i.pravatar.cc/100?img=14",
+      "https://i.pravatar.cc/100?img=15",
+      "https://i.pravatar.cc/100?img=33",
+      "https://i.pravatar.cc/100?img=51",
+      "https://i.pravatar.cc/100?img=52",
+      "https://i.pravatar.cc/100?img=53",
+      "https://i.pravatar.cc/100?img=59"
     ];
 
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = (urlParams.get("room") || document.getElementById("roomIdText").textContent || "dost123").trim();
+    document.getElementById("roomIdText").textContent = roomId;
+
+    const sessionId =
+      sessionStorage.getItem("wp_session_id") ||
+      (`user_${Math.random().toString(36).slice(2, 9)}`);
+    sessionStorage.setItem("wp_session_id", sessionId);
+
+    const myName =
+      (urlParams.get("name") || "").trim() ||
+      sessionStorage.getItem("wp_user_name") ||
+      `Guest_${sessionId.slice(-4)}`;
+    sessionStorage.setItem("wp_user_name", myName);
+
+    const myAvatar =
+      sessionStorage.getItem("wp_user_avatar") ||
+      AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
+    sessionStorage.setItem("wp_user_avatar", myAvatar);
+
+    const stateRef = ref(db, `watchRooms/${roomId}/state`);
+    const chatRef = ref(db, `watchRooms/${roomId}/chat`);
+    const presenceRef = ref(db, `watchRooms/${roomId}/presence`);
+    const myPresenceRef = ref(db, `watchRooms/${roomId}/presence/${sessionId}`);
+
     const avatarsGrid = document.getElementById("avatarsGrid");
-    users.forEach(u => {
-      const card = document.createElement("div");
-      card.className = "user-card";
-      card.innerHTML = `
-        <div class="avatar-ring">
-          <img src="${u.img}" alt="${u.name}" />
-          <span class="status-badge"></span>
-        </div>
-        <span class="user-name"></span>
-      `;
-      card.querySelector(".user-name").textContent = u.name;
-      avatarsGrid.appendChild(card);
+    const onlineCountEl = document.getElementById("onlineCount");
+
+    function renderPresenceList(presenceData) {
+      const entries = presenceData ? Object.entries(presenceData) : [];
+      entries.sort((a, b) => (a[1]?.joinedAt || 0) - (b[1]?.joinedAt || 0));
+
+      const count = entries.length;
+      onlineCountEl.textContent = `${count} Online`;
+
+      avatarsGrid.innerHTML = "";
+      if (count === 0) {
+        return;
+      }
+
+      entries.forEach(([id, member]) => {
+        const displayName = id === sessionId ? `${member.name || "You"} (You)` : (member.name || "Friend");
+        const shortName = id === sessionId ? (member.name || "You") : (member.name || "Friend");
+        const card = document.createElement("div");
+        card.className = "user-card";
+        card.title = displayName;
+
+        const ring = document.createElement("div");
+        ring.className = "avatar-ring";
+
+        const img = document.createElement("img");
+        img.src = member.avatar || DEFAULT_AVATAR;
+        img.alt = displayName;
+
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "user-name";
+        nameSpan.textContent = shortName;
+
+        ring.append(img, badge);
+        card.append(ring, nameSpan);
+        avatarsGrid.appendChild(card);
+      });
+    }
+
+    onDisconnect(myPresenceRef).remove().catch(() => {});
+    set(myPresenceRef, {
+      name: myName,
+      avatar: myAvatar,
+      joinedAt: Date.now(),
+      updatedAt: serverTimestamp()
+    }).catch(err => console.error("Presence set error:", err));
+
+    onValue(presenceRef, snapshot => {
+      renderPresenceList(snapshot.val());
     });
 
     const video = document.getElementById("partyVideo");
@@ -853,9 +931,12 @@
     const galleryVideoInput = document.getElementById("galleryVideoInput");
 
     let activeSource = "mp4"; // "mp4" | "youtube" | "gallery"
+    let currentMediaUrl = DEFAULT_MP4_URL;
     let currentYouTubeId = "";
     let currentObjectUrl = null;
     let ytIsPlaying = false;
+    let applyingRemote = false;
+    let lastCommandAt = 0;
 
     function revokeGalleryUrl() {
       if (currentObjectUrl) {
@@ -875,7 +956,7 @@
     }
 
     function extractYouTubeId(input) {
-      const trimmed = input.trim();
+      const trimmed = (input || "").trim();
       if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
         return trimmed;
       }
@@ -919,16 +1000,144 @@
       bottomPauseLabel.textContent = isPlaying ? "Pause" : "Play";
     }
 
+    function publishState(action, time = video.currentTime || 0, overrideSource = null, overrideUrl = null, overrideYtId = null) {
+      const sourceToPublish = overrideSource || activeSource;
+      if (sourceToPublish === "gallery") return;
+
+      const payload = {
+        action,
+        source: sourceToPublish,
+        url: overrideUrl !== null ? overrideUrl : currentMediaUrl,
+        ytId: overrideYtId !== null ? overrideYtId : currentYouTubeId,
+        time: Number.isFinite(time) ? time : 0,
+        commandAt: Date.now(),
+        updatedAt: serverTimestamp()
+      };
+
+      lastCommandAt = payload.commandAt;
+      set(stateRef, payload).catch(err => console.error("Firebase state sync error:", err));
+    }
+
+    function applyYouTubeSource(ytId, autoplay = true) {
+      revokeGalleryUrl();
+      activeSource = "youtube";
+      currentYouTubeId = ytId;
+      currentMediaUrl = `https://www.youtube.com/watch?v=${ytId}`;
+      ytIsPlaying = autoplay;
+      video.pause();
+      videoWrapper.classList.add("yt-active");
+      centerPlayBtn.style.display = "none";
+      setActivePresetChip(ytId);
+
+      const origin = window.location.origin && window.location.origin !== "null"
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+      const autoplayParam = autoplay ? "1" : "0";
+      ytPlayer.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=${autoplayParam}&rel=0${origin}`;
+      syncPlayUI(autoplay);
+    }
+
+    function applyMp4Source(customUrl = null, autoplay = false, startTime = 0) {
+      revokeGalleryUrl();
+      const targetUrl = customUrl || DEFAULT_MP4_URL;
+      activeSource = "mp4";
+      currentYouTubeId = "";
+      currentMediaUrl = targetUrl;
+      ytIsPlaying = false;
+      ytPlayer.src = "";
+      videoWrapper.classList.remove("yt-active");
+      setActivePresetChip(null);
+
+      if (video.src !== targetUrl) {
+        video.src = targetUrl;
+        video.load();
+      }
+
+      const applyTimeAndPlay = () => {
+        if (Number.isFinite(startTime) && startTime > 0) {
+          video.currentTime = startTime;
+        }
+        if (autoplay) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      };
+
+      if (video.readyState >= 1) {
+        applyTimeAndPlay();
+      } else {
+        video.addEventListener("loadedmetadata", applyTimeAndPlay, { once: true });
+      }
+    }
+
+    function applyRemoteState(state) {
+      if (!state || !state.commandAt || state.commandAt <= lastCommandAt) {
+        return;
+      }
+
+      lastCommandAt = state.commandAt;
+      applyingRemote = true;
+
+      const releaseLock = () => {
+        setTimeout(() => {
+          applyingRemote = false;
+        }, 200);
+      };
+
+      const shouldPlay = state.action === "play";
+      const targetTime = Number(state.time) || 0;
+
+      if (state.source === "youtube" && state.ytId) {
+        const isSameYt = activeSource === "youtube" && currentYouTubeId === state.ytId && ytPlayer.src;
+        if (!isSameYt) {
+          applyYouTubeSource(state.ytId, shouldPlay);
+        } else {
+          ytIsPlaying = shouldPlay;
+          syncPlayUI(shouldPlay);
+          if (targetTime > 0) {
+            sendYouTubeCommand("seekTo", [targetTime, true]);
+          }
+          sendYouTubeCommand(shouldPlay ? "playVideo" : "pauseVideo");
+        }
+        releaseLock();
+        return;
+      }
+
+      const targetUrl = state.url || DEFAULT_MP4_URL;
+      const isSameMp4 = activeSource === "mp4" && currentMediaUrl === targetUrl;
+
+      if (!isSameMp4) {
+        applyMp4Source(targetUrl, shouldPlay, targetTime);
+        releaseLock();
+        return;
+      }
+
+      if (Number.isFinite(targetTime)) {
+        video.currentTime = targetTime;
+      }
+
+      if (shouldPlay) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      releaseLock();
+    }
+
     function togglePlay() {
       if (activeSource === "youtube") {
         if (ytIsPlaying) {
           sendYouTubeCommand("pauseVideo");
           ytIsPlaying = false;
+          syncPlayUI(false);
+          publishState("pause", 0);
         } else {
           sendYouTubeCommand("playVideo");
           ytIsPlaying = true;
+          syncPlayUI(true);
+          publishState("play", 0);
         }
-        syncPlayUI(ytIsPlaying);
         return;
       }
 
@@ -939,8 +1148,26 @@
       }
     }
 
-    video.addEventListener("play", () => syncPlayUI(true));
-    video.addEventListener("pause", () => syncPlayUI(false));
+    video.addEventListener("play", () => {
+      syncPlayUI(true);
+      if (!applyingRemote && activeSource !== "gallery") {
+        publishState("play", video.currentTime || 0);
+      }
+    });
+
+    video.addEventListener("pause", () => {
+      syncPlayUI(false);
+      if (!applyingRemote && activeSource !== "gallery") {
+        publishState("pause", video.currentTime || 0);
+      }
+    });
+
+    video.addEventListener("seeked", () => {
+      if (!applyingRemote && activeSource !== "gallery") {
+        publishState(video.paused ? "pause" : "play", video.currentTime || 0);
+      }
+    });
+
     video.addEventListener("loadedmetadata", () => {
       timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
     });
@@ -974,7 +1201,7 @@
     }
 
     // Chat Functions
-    function appendMessage(author, timeStr, text, avatarUrl) {
+    function appendMessage(author, timeStr, text, avatarUrl = DEFAULT_AVATAR) {
       const msgList = document.getElementById("messagesList");
       const row = document.createElement("div");
       row.className = "msg-row";
@@ -1009,7 +1236,17 @@
       if (!text) return;
 
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      appendMessage("You", now, text, "https://i.pravatar.cc/100?img=11");
+      push(chatRef, {
+        author: myName,
+        time: now,
+        text,
+        avatar: myAvatar,
+        createdAt: Date.now()
+      }).catch(err => {
+        console.error("Chat send error:", err);
+        appendMessage(myName, now, text, myAvatar);
+      });
+
       input.value = "";
       document.getElementById("emojiBar").classList.remove("open");
     }
@@ -1019,6 +1256,7 @@
     }
 
     function clearChat() {
+      remove(chatRef).catch(() => {});
       document.getElementById("messagesList").innerHTML = "";
     }
 
@@ -1033,24 +1271,11 @@
     }
 
     function playYouTubeById(ytId, labelText = "") {
-      revokeGalleryUrl();
-      activeSource = "youtube";
-      currentYouTubeId = ytId;
-      ytIsPlaying = true;
-      video.pause();
-      videoWrapper.classList.add("yt-active");
-      centerPlayBtn.style.display = "none";
-      setActivePresetChip(ytId);
-
-      const origin = window.location.origin && window.location.origin !== "null"
-        ? `&origin=${encodeURIComponent(window.location.origin)}`
-        : "";
-      ytPlayer.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=1&rel=0${origin}`;
-
-      syncPlayUI(true);
+      applyYouTubeSource(ytId, true);
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       const labelSuffix = labelText ? ` — ${labelText}` : "";
-      appendMessage("System", now, `Loaded YouTube video (${ytId})${labelSuffix}`, "https://i.pravatar.cc/100?img=11");
+      appendMessage("System", now, `Loaded YouTube video (${ytId})${labelSuffix}`, DEFAULT_AVATAR);
+      publishState("play", 0, "youtube", `https://www.youtube.com/watch?v=${ytId}`, ytId);
     }
 
     function selectYouTubePreset(el, ytId, labelText) {
@@ -1058,23 +1283,14 @@
     }
 
     function switchToMp4Stream(customUrl = null) {
-      revokeGalleryUrl();
-      activeSource = "mp4";
-      currentYouTubeId = "";
-      ytIsPlaying = false;
-      ytPlayer.src = "";
-      videoWrapper.classList.remove("yt-active");
-      setActivePresetChip(null);
-
-      if (customUrl) {
-        video.src = customUrl;
-      }
-      video.play().catch(() => {});
+      const targetUrl = customUrl || DEFAULT_MP4_URL;
+      applyMp4Source(targetUrl, true, 0);
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      appendMessage("System", now, customUrl ? "Loaded custom video stream" : "Switched to default MP4 video", "https://i.pravatar.cc/100?img=11");
+      appendMessage("System", now, customUrl ? "Loaded custom video stream" : "Switched to default MP4 video", DEFAULT_AVATAR);
+      publishState("play", 0, "mp4", targetUrl, "");
     }
 
-    // Gallery Video Picker
+    // Gallery Video Picker (Local Device Only)
     function openGalleryPicker() {
       galleryVideoInput.click();
     }
@@ -1088,6 +1304,7 @@
       currentObjectUrl = objectUrl;
       activeSource = "gallery";
       currentYouTubeId = "";
+      currentMediaUrl = objectUrl;
       ytIsPlaying = false;
       ytPlayer.src = "";
       videoWrapper.classList.remove("yt-active");
@@ -1097,7 +1314,7 @@
       video.play().catch(() => {});
 
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      appendMessage("System", now, `Playing gallery video: ${file.name}`, "https://i.pravatar.cc/100?img=11");
+      appendMessage("System", now, `Playing local gallery video: ${file.name}`, DEFAULT_AVATAR);
 
       galleryVideoInput.value = "";
       closeModal();
@@ -1126,10 +1343,10 @@
     }
 
     function copyRoomId() {
-      const roomId = document.getElementById("roomIdText").textContent;
-      navigator.clipboard?.writeText(roomId).catch(() => {});
+      const idText = document.getElementById("roomIdText").textContent;
+      navigator.clipboard?.writeText(idText).catch(() => {});
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      appendMessage("System", now, `Copied Room ID "${roomId}" to clipboard`, "https://i.pravatar.cc/100?img=11");
+      appendMessage("System", now, `Copied Room ID "${idText}" to clipboard`, DEFAULT_AVATAR);
     }
 
     function toggleMic(el) {
@@ -1153,18 +1370,69 @@
     function syncSeek() {
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       if (activeSource === "youtube") {
-        appendMessage("System", now, `Synced YouTube video (${currentYouTubeId})`, "https://i.pravatar.cc/100?img=11");
+        appendMessage("System", now, `Synced YouTube video (${currentYouTubeId})`, DEFAULT_AVATAR);
+        publishState(ytIsPlaying ? "play" : "pause", 0);
+      } else if (activeSource === "gallery") {
+        appendMessage("System", now, `Local gallery video at ${formatTime(video.currentTime)}`, DEFAULT_AVATAR);
       } else {
-        appendMessage("System", now, `Synced playback to ${formatTime(video.currentTime)}`, "https://i.pravatar.cc/100?img=11");
+        appendMessage("System", now, `Synced playback to ${formatTime(video.currentTime)}`, DEFAULT_AVATAR);
+        publishState(video.paused ? "pause" : "play", video.currentTime || 0);
       }
     }
 
-    function leaveRoom() {
+    async function leaveRoom() {
       if (confirm("Are you sure you want to leave the Watch Party?")) {
+        try {
+          await remove(myPresenceRef);
+        } catch {}
         revokeGalleryUrl();
         window.location.reload();
       }
     }
+
+    // Listen to Firebase Realtime Database for video state and chat
+    onValue(stateRef, snapshot => {
+      const remoteState = snapshot.val();
+      if (remoteState) {
+        applyRemoteState(remoteState);
+      }
+    });
+
+    onChildAdded(chatRef, snapshot => {
+      const msg = snapshot.val();
+      if (msg && msg.text) {
+        appendMessage(
+          msg.author || "Friend",
+          msg.time || "",
+          msg.text,
+          msg.avatar || DEFAULT_AVATAR
+        );
+      }
+    });
+
+    // Expose inline event handlers to window for module script compatibility
+    Object.assign(window, {
+      copyRoomId,
+      togglePlay,
+      toggleVideoMute,
+      toggleFullscreen,
+      selectYouTubePreset,
+      switchToMp4Stream,
+      openModal,
+      closeModal,
+      loadVideoUrl,
+      openGalleryPicker,
+      handleGalleryVideoSelect,
+      clearChat,
+      toggleEmojiBar,
+      insertEmoji,
+      sendMessage,
+      handleEnter,
+      toggleMic,
+      toggleMuteAll,
+      syncSeek,
+      leaveRoom
+    });
   </script>
 </body>
 </html>
